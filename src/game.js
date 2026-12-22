@@ -1,5 +1,6 @@
 import { findNearbyInteractiveObject } from "./collision.js";
 import {
+  ADVANCED_DEBUG_CHALLENGES,
   DEBUG_CHALLENGES,
   ENVIRONMENT_SWITCH_CHALLENGES,
 } from "./debug-challenges.js";
@@ -55,6 +56,7 @@ export function createGame() {
     score: 0,
     solvedSwitchIds: [],
     rewardedSwitchChallengeIds: [],
+    solvedAdvancedIds: [],
     debugging: createDebuggingState(),
     level,
     levelCount: LEVELS.length,
@@ -70,6 +72,17 @@ export function getCurrentDebugChallenge(debugging) {
     if (!challenge) {
       throw new RangeError(
         `Unknown environment challenge: ${debugging.environmentChallengeId}.`,
+      );
+    }
+    return challenge;
+  }
+  if (debugging.context === "advanced-core") {
+    const challenge = ADVANCED_DEBUG_CHALLENGES.find(
+      (candidate) => candidate.id === debugging.environmentChallengeId,
+    );
+    if (!challenge) {
+      throw new RangeError(
+        `Unknown advanced challenge: ${debugging.environmentChallengeId}.`,
       );
     }
     return challenge;
@@ -125,6 +138,13 @@ export function updateGame(game, inputState, deltaSeconds) {
     interactWithEnvironment(game, game.nearbyInteractiveObject);
   } else if (
     interactPressed &&
+    game.currentLevelIndex === 2 &&
+    !game.debugging.active &&
+    game.nearbyInteractiveObject
+  ) {
+    interactWithCoreSystem(game, game.nearbyInteractiveObject);
+  } else if (
+    interactPressed &&
     !game.environmentPreview &&
     !game.debugging.active &&
     game.nearbyInteractiveObject
@@ -141,6 +161,38 @@ export function updateGame(game, inputState, deltaSeconds) {
   ) {
     game.interactionFeedback = null;
   }
+}
+
+function interactWithCoreSystem(game, object) {
+  const challenge = ADVANCED_DEBUG_CHALLENGES.find(
+    (candidate) => candidate.panelId === object.id,
+  );
+  if (!challenge) {
+    return;
+  }
+  if (
+    challenge.requiresPanelId &&
+    !game.solvedAdvancedIds.includes(challenge.requiresPanelId)
+  ) {
+    const required = game.level.objects.find(
+      (candidate) => candidate.id === challenge.requiresPanelId,
+    );
+    game.checkpointMessage =
+      `SOLVE ${required?.label ?? "PREVIOUS PANEL"} FIRST`;
+    game.checkpointMessageExpiresAt = game.elapsedSeconds + 2.5;
+    return;
+  }
+  if (game.solvedAdvancedIds.includes(object.id)) {
+    game.checkpointMessage = `${object.label} ALREADY STABILIZED`;
+    game.checkpointMessageExpiresAt = game.elapsedSeconds + 2;
+    return;
+  }
+  game.debugging.active = true;
+  game.debugging.context = "advanced-core";
+  game.debugging.environmentChallengeId = challenge.id;
+  game.debugging.selectedLineId = null;
+  game.debugging.feedback = null;
+  game.checkpointMessage = null;
 }
 
 function interactWithEnvironment(game, object) {
@@ -290,6 +342,13 @@ export function chooseDebugLine(game, lineId) {
     let pointsEarned = 0;
     let energyRestored = 0;
     if (
+      debugging.context === "advanced-core" &&
+      !game.solvedAdvancedIds.includes(challenge.panelId)
+    ) {
+      game.solvedAdvancedIds.push(challenge.panelId);
+      pointsEarned = POINTS_PER_CHALLENGE * 2;
+      game.score += pointsEarned;
+    } else if (
       debugging.context === "environment-switch" &&
       !game.solvedSwitchIds.includes(challenge.switchId)
     ) {
@@ -356,6 +415,25 @@ export function advanceDebugging(game) {
     debugging.feedback?.type !== "correct" ||
     (game.levelComplete && debugging.context !== "environment-switch")
   ) {
+    return;
+  }
+
+  if (debugging.context === "advanced-core") {
+    const challenge = getCurrentDebugChallenge(debugging);
+    const panel = game.level.objects.find(
+      (object) => object.id === challenge.panelId,
+    );
+    if (panel) {
+      panel.active = true;
+    }
+    debugging.active = false;
+    debugging.context = "level1";
+    debugging.environmentChallengeId = null;
+    debugging.selectedLineId = null;
+    debugging.feedback = null;
+    game.checkpointMessage =
+      `STEP ${challenge.step} / ${ADVANCED_DEBUG_CHALLENGES.length} COMPLETE — ${challenge.title}`;
+    game.checkpointMessageExpiresAt = game.elapsedSeconds + 3;
     return;
   }
 
@@ -510,7 +588,10 @@ export function returnToLevelComplete(game) {
 }
 
 export function closeDebugging(game) {
-  if (game.debugging.context === "environment-switch") {
+  if (
+    game.debugging.context === "environment-switch" ||
+    game.debugging.context === "advanced-core"
+  ) {
     game.debugging.active = false;
     game.debugging.context = "level1";
     game.debugging.environmentChallengeId = null;

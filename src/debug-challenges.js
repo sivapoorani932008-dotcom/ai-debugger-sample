@@ -197,3 +197,104 @@ export const ENVIRONMENT_SWITCH_CHALLENGES = Object.freeze([
     ]),
   }),
 ]);
+
+export const ADVANCED_DEBUG_CHALLENGES = Object.freeze([
+  Object.freeze({
+    id: "core-cooling-override",
+    panelId: "core-panel-alpha",
+    step: 1,
+    title: "CORE COOLING OVERRIDE",
+    diagnosis:
+      "Emergency cooling must engage when core temperature is high AND power is stable.",
+    faultyLineId: "cool-wrong-operator",
+    hint: "Check both the comparison direction and the logical operator.",
+    correction:
+      "if (coreTemp >= maxSafeTemp && powerStable) { engageCooling(); }",
+    explanation:
+      "Cooling was triggering below max safe temperature using || instead of >= and &&.",
+    lines: Object.freeze([
+      Object.freeze({
+        id: "cool-sensor-read",
+        code: "const coreTemp = readThermalSensor();",
+      }),
+      Object.freeze({
+        id: "cool-wrong-operator",
+        code: "if (coreTemp <= maxSafeTemp || powerStable) { engageCooling(); }",
+      }),
+      Object.freeze({
+        id: "cool-log-status",
+        code: "if (coolingActive) { recordCoolingEvent(); }",
+      }),
+      Object.freeze({
+        id: "cool-notify-core",
+        code: "if (coreTemp < maxSafeTemp) { clearThermalAlert(); }",
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: "drone-routing-matrix",
+    panelId: "core-panel-beta",
+    requiresPanelId: "core-panel-alpha",
+    step: 2,
+    title: "DRONE ROUTING MATRIX",
+    diagnosis:
+      "Security drones should enter standby only when cooling is active AND override is cleared.",
+    faultyLineId: "route-inverted-override",
+    hint: "The override flag is inverted — drones must not stand down while override is still locked.",
+    correction:
+      "if (coolingActive && !overrideLocked) { setDronesStandby(); }",
+    explanation:
+      "The condition required overrideLocked to be true instead of false (!overrideLocked).",
+    lines: Object.freeze([
+      Object.freeze({
+        id: "route-check-queue",
+        code: "if (routingQueue.length > 0) { processNextPath(); }",
+      }),
+      Object.freeze({
+        id: "route-inverted-override",
+        code: "if (coolingActive && overrideLocked) { setDronesStandby(); }",
+      }),
+      Object.freeze({
+        id: "route-confirm-standby",
+        code: "if (dronesInStandby) { signalCoreReady(); }",
+      }),
+      Object.freeze({
+        id: "route-update-hud",
+        code: "updateSecurityStatus(dronesInStandby);",
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: "ai-core-stabilizer",
+    panelId: "core-console",
+    requiresPanelId: "core-panel-beta",
+    step: 3,
+    title: "AI CORE STABILIZER",
+    diagnosis:
+      "The AI core should stabilize only when all diagnostics pass and errors equal zero.",
+    faultyLineId: "core-assignment-bug",
+    hint: "Look closely at the equality check for remainingErrorCount.",
+    correction:
+      "if (diagnosticsPassed && remainingErrorCount === 0) { stabilizeCore(); }",
+    explanation:
+      "Using = assigns 0 instead of comparing remainingErrorCount === 0.",
+    lines: Object.freeze([
+      Object.freeze({
+        id: "core-verify-link",
+        code: "if (neuralLinkOnline) { syncCoreMetrics(); }",
+      }),
+      Object.freeze({
+        id: "core-assignment-bug",
+        code: "if (diagnosticsPassed && remainingErrorCount = 0) { stabilizeCore(); }",
+      }),
+      Object.freeze({
+        id: "core-emit-beacon",
+        code: "if (coreStable) { broadcastOnline(); }",
+      }),
+      Object.freeze({
+        id: "core-save-state",
+        code: "if (coreStable) { saveCheckpoint(); }",
+      }),
+    ]),
+  }),
+]);
