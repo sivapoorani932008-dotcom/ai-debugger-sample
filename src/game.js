@@ -23,5 +23,5 @@ export function createGame() {
 export function updateGame(game, inputState, deltaSeconds) {
   game.elapsedSeconds += Math.max(0, deltaSeconds);
   game.inputState = { ...inputState };
-  updatePlayer(game.player, game.inputState);
+  updatePlayer(game.player, game.inputState, deltaSeconds, game.level.platforms);
 }

@@ -3,6 +3,10 @@ const CONTROL_CODES = new Set([
   "ArrowLeft",
   "ArrowRight",
   "ArrowUp",
+  "KeyA",
+  "KeyD",
+  "KeyS",
+  "KeyW",
   "Space",
 ]);
 
@@ -41,10 +45,14 @@ export class KeyboardInput {
 
   snapshot() {
     return {
-      down: this.pressedCodes.has("ArrowDown"),
-      left: this.pressedCodes.has("ArrowLeft"),
-      right: this.pressedCodes.has("ArrowRight"),
-      up: this.pressedCodes.has("ArrowUp"),
+      down:
+        this.pressedCodes.has("ArrowDown") || this.pressedCodes.has("KeyS"),
+      left:
+        this.pressedCodes.has("ArrowLeft") || this.pressedCodes.has("KeyA"),
+      right:
+        this.pressedCodes.has("ArrowRight") || this.pressedCodes.has("KeyD"),
+      up:
+        this.pressedCodes.has("ArrowUp") || this.pressedCodes.has("KeyW"),
       action: this.pressedCodes.has("Space"),
     };
   }

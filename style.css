@@ -658,6 +658,23 @@ kbd {
     min-height: 46px;
   }
 
+  .control-row {
+    gap: 8px;
+    padding-right: 10px;
+    padding-left: 10px;
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .key-group {
+    gap: 3px;
+  }
+
+  .key-group kbd {
+    min-width: 24px;
+    padding: 0 3px;
+  }
+
   .footer {
     font-size: 8px;
     letter-spacing: 0.06em;

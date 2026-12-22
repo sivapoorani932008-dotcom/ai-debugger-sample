@@ -16,10 +16,18 @@ function drawLimb(context, startX, startY, endX, endY, thickness) {
 export function drawDebugBot(context, player, elapsedSeconds) {
   const { x, y } = player;
   const time = Math.max(0, elapsedSeconds);
-  const floatOffset = Math.sin(time * 1.65) * 2.4;
-  const armMotion = Math.sin(time * 1.2) * 1.5;
+  const isWalking = player.grounded && Math.abs(player.velocityX) > 10;
+  const gait = isWalking ? Math.sin(time * 12) : 0;
+  const floatOffset = player.grounded
+    ? isWalking
+      ? Math.abs(gait) * 1.4
+      : Math.sin(time * 1.65) * 2.4
+    : 0;
+  const armMotion = isWalking ? gait * 2.7 : Math.sin(time * 1.2) * 1.5;
   const eyeGlow = 8 + (Math.sin(time * 2.2) + 1) * 2.5;
   const botY = y + floatOffset;
+  const leftStep = isWalking ? gait * 2.5 : 0;
+  const rightStep = -leftStep;
   const shellGradient = context.createLinearGradient(x - 18, 0, x + 18, 0);
   shellGradient.addColorStop(0, "#b9d1db");
   shellGradient.addColorStop(0.28, "#f4fbff");
@@ -37,26 +45,26 @@ export function drawDebugBot(context, player, elapsedSeconds) {
   context.lineWidth = 2.2;
   context.beginPath();
   context.moveTo(x - 6, botY - 19);
-  context.lineTo(x - 7, botY - 8);
+  context.lineTo(x - 7, botY - 8 + leftStep);
   context.moveTo(x + 6, botY - 19);
-  context.lineTo(x + 7, botY - 8);
+  context.lineTo(x + 7, botY - 8 + rightStep);
   context.stroke();
 
   context.beginPath();
-  context.arc(x - 6, botY - 18, 3.2, 0, Math.PI * 2);
-  context.arc(x + 6, botY - 18, 3.2, 0, Math.PI * 2);
+  context.arc(x - 6, botY - 18 + leftStep, 3.2, 0, Math.PI * 2);
+  context.arc(x + 6, botY - 18 + rightStep, 3.2, 0, Math.PI * 2);
   context.fillStyle = "#607d8b";
   context.fill();
 
-  roundedRect(context, x - 13, botY - 12, 12, 8, 3);
+  roundedRect(context, x - 13, botY - 12 + leftStep, 12, 8, 3);
   context.fillStyle = "#172b39";
   context.fill();
-  roundedRect(context, x + 1, botY - 12, 12, 8, 3);
+  roundedRect(context, x + 1, botY - 12 + rightStep, 12, 8, 3);
   context.fill();
 
   context.beginPath();
-  context.ellipse(x - 9, botY - 4, 8, 3.5, 0, 0, Math.PI * 2);
-  context.ellipse(x + 9, botY - 4, 8, 3.5, 0, 0, Math.PI * 2);
+  context.ellipse(x - 9, botY - 4 + leftStep, 8, 3.5, 0, 0, Math.PI * 2);
+  context.ellipse(x + 9, botY - 4 + rightStep, 8, 3.5, 0, 0, Math.PI * 2);
   context.fillStyle = shellGradient;
   context.fill();
   context.strokeStyle = "#647e8c";

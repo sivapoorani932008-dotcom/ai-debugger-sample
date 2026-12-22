@@ -169,12 +169,48 @@ function drawConsole(context, x, y, width, accent, mirrored = false) {
   context.fillRect(x + 24, y + 63, width - 48, 3);
 }
 
+function drawPlatforms(context, platforms, accent) {
+  for (const platform of platforms) {
+    if (platform.y >= 414) {
+      continue;
+    }
+
+    const height = 10;
+    context.beginPath();
+    context.moveTo(platform.x + 5, platform.y + height);
+    context.lineTo(platform.x + platform.width - 5, platform.y + height);
+    context.lineTo(platform.x + platform.width, platform.y + height + 6);
+    context.lineTo(platform.x, platform.y + height + 6);
+    context.closePath();
+    context.fillStyle = "#08131d";
+    context.fill();
+
+    context.fillStyle = "#1a303c";
+    context.fillRect(platform.x, platform.y + 2, platform.width, height - 2);
+    context.fillStyle = "#29414d";
+    context.fillRect(platform.x, platform.y, platform.width, 2);
+    context.fillStyle = accent;
+    context.globalAlpha = 0.78;
+    context.fillRect(platform.x + 5, platform.y, platform.width - 10, 1);
+    context.globalAlpha = 1;
+    context.fillStyle = "rgba(77, 244, 220, 0.46)";
+    context.fillRect(platform.x + 12, platform.y + 5, 20, 1);
+    context.fillRect(
+      platform.x + platform.width - 27,
+      platform.y + 5,
+      15,
+      1,
+    );
+  }
+}
+
 export function drawLabBackground(
   context,
   width,
   height,
   elapsedSeconds = 0,
   levelIndex = 0,
+  platforms = [],
 ) {
   const time = Math.max(0, elapsedSeconds);
   const paletteIndex =
@@ -320,6 +356,8 @@ export function drawLabBackground(
   context.lineTo(0, DESIGN_HEIGHT);
   context.closePath();
   context.fill();
+
+  drawPlatforms(context, platforms, palette.accent);
 
   context.strokeStyle = "rgba(86, 151, 164, 0.19)";
   context.lineWidth = 1;

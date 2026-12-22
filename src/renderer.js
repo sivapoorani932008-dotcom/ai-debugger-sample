@@ -47,6 +47,7 @@ export class CanvasRenderer {
       height,
       this.game?.elapsedSeconds ?? 0,
       this.game?.currentLevelIndex ?? 0,
+      this.game?.level.platforms ?? [],
     );
     if (this.game?.player) {
       const scaleX = width / 960;
@@ -62,7 +63,10 @@ export class CanvasRenderer {
       context.save();
       context.scale(scaleX, scaleY);
       context.translate(bot.x, bot.y);
-      context.scale(botScale, botScale);
+      context.scale(
+        botScale * (this.game.player.facing < 0 ? -1 : 1),
+        botScale,
+      );
       drawDebugBot(context, { x: 0, y: 0 }, this.game.elapsedSeconds);
       context.restore();
     }
