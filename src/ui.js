@@ -1,4 +1,8 @@
-import { DEBUG_CHALLENGES } from "./debug-challenges.js";
+import {
+  DEBUG_CHALLENGES,
+  ENVIRONMENT_SWITCH_CHALLENGES,
+} from "./debug-challenges.js";
+import { getCurrentDebugChallenge } from "./game.js";
 
 const INPUT_LABELS = {
   up: "UP",
@@ -57,9 +61,14 @@ export class GameUI {
       "[data-level-complete-score]",
     );
     this.debuggingPanel = root.querySelector("[data-debugging-panel]");
+    this.debuggingEyebrow = root.querySelector("[data-debugging-eyebrow]");
     this.debuggingTitle = root.querySelector("[data-debugging-title]");
     this.debuggingDiagnosis = root.querySelector("[data-debugging-diagnosis]");
+    this.debuggingProgressLabel = root.querySelector(
+      "[data-debugging-progress-label]",
+    );
     this.debuggingProgress = root.querySelector("[data-debugging-progress]");
+    this.debuggingHint = root.querySelector("[data-debugging-hint]");
     this.debuggingLines = root.querySelector("[data-debugging-lines]");
     this.debuggingFeedback = root.querySelector("[data-debugging-feedback]");
     this.debuggingCorrection = root.querySelector("[data-debugging-correction]");
@@ -104,9 +113,12 @@ export class GameUI {
       !this.levelCompleteProgress ||
       !this.levelCompleteScore ||
       !this.debuggingPanel ||
+      !this.debuggingEyebrow ||
       !this.debuggingTitle ||
       !this.debuggingDiagnosis ||
+      !this.debuggingProgressLabel ||
       !this.debuggingProgress ||
+      !this.debuggingHint ||
       !this.debuggingLines ||
       !this.debuggingFeedback ||
       !this.debuggingCorrection ||
@@ -161,7 +173,7 @@ export class GameUI {
     }
   }
 
-  renderDebugging(debugging) {
+  renderDebugging(debugging, game) {
     const panelHadFocus = this.debuggingPanel.contains(document.activeElement);
     const wasHidden = this.debuggingPanel.hidden;
     const actionHadFocus = document.activeElement === this.debuggingAction;
@@ -173,9 +185,46 @@ export class GameUI {
       return;
     }
 
-    const challenge = DEBUG_CHALLENGES[debugging.challengeIndex];
+    const isSwitchPuzzle = debugging.context === "environment-switch";
+    const challenge = getCurrentDebugChallenge(debugging);
     this.debuggingTitle.textContent = challenge.title;
     this.debuggingDiagnosis.textContent = challenge.diagnosis;
+    const progressLabel = isSwitchPuzzle
+      ? "LEVEL 2 SWITCH SYSTEMS"
+      : "LEVEL 1 CHECKPOINTS";
+    if (this.debuggingProgressLabel.textContent !== progressLabel) {
+      this.debuggingProgressLabel.textContent = progressLabel;
+    }
+    const progressValue = isSwitchPuzzle
+      ? game.solvedSwitchIds.length
+      : debugging.solvedChallengeIds.length;
+    const progressMax = isSwitchPuzzle
+      ? ENVIRONMENT_SWITCH_CHALLENGES.length
+      : DEBUG_CHALLENGES.length;
+    if (this.debuggingProgress.value !== progressValue) {
+      this.debuggingProgress.value = progressValue;
+    }
+    if (this.debuggingProgress.max !== progressMax) {
+      this.debuggingProgress.max = progressMax;
+    }
+    const progressDescription = isSwitchPuzzle
+      ? `${progressValue} of ${progressMax} switch diagnostics repaired`
+      : `${progressValue} of ${progressMax} checkpoints saved`;
+    if (this.debuggingProgress.textContent !== progressDescription) {
+      this.debuggingProgress.textContent = progressDescription;
+    }
+    const hint = isSwitchPuzzle
+      ? "Select the faulty condition to repair and activate this switch."
+      : "Read each line and select the condition that prevents the robot from working.";
+    if (this.debuggingHint.textContent !== hint) {
+      this.debuggingHint.textContent = hint;
+    }
+    const eyebrow = isSwitchPuzzle
+      ? 'SYSTEM DIAGNOSTICS <span>//</span> SELECT THE BUG'
+      : 'ROBOT DIAGNOSTICS <span>//</span> SELECT THE BUG';
+    if (this.debuggingEyebrow.innerHTML !== eyebrow) {
+      this.debuggingEyebrow.innerHTML = eyebrow;
+    }
 
     if (this.renderedChallengeId !== challenge.id) {
       this.debuggingLines.replaceChildren(
@@ -195,11 +244,11 @@ export class GameUI {
         }),
       );
       this.renderedChallengeId = challenge.id;
-      if (wasHidden || actionHadFocus) {
-        this.debuggingLines
-          .querySelector("[data-debugging-line]")
-          ?.focus();
-      }
+    }
+    if (wasHidden || actionHadFocus) {
+      this.debuggingLines
+        .querySelector("[data-debugging-line]")
+        ?.focus();
     }
 
     for (const button of this.debuggingLines.querySelectorAll(
@@ -213,19 +262,25 @@ export class GameUI {
     }
 
     const feedback = debugging.feedback;
-    const solvedCount = debugging.solvedChallengeIds.length;
+    const solvedCount = isSwitchPuzzle
+      ? game.solvedSwitchIds.length
+      : debugging.solvedChallengeIds.length;
     const feedbackType = feedback?.type ?? null;
+    const successPrefix = isSwitchPuzzle
+      ? `SWITCH ${solvedCount} / ${ENVIRONMENT_SWITCH_CHALLENGES.length} FIXED`
+      : `CHECKPOINT ${solvedCount} SAVED`;
     this.debuggingFeedback.textContent =
       feedbackType === "correct"
-        ? `CHECKPOINT ${solvedCount} SAVED · +${feedback.pointsEarned} POINTS — ${feedback.message}`
+        ? `${successPrefix} · +${feedback.pointsEarned} POINTS — ${feedback.message}`
         : (feedback?.message ?? "");
     this.debuggingFeedback.dataset.feedbackType = feedbackType ?? "";
     this.debuggingCorrection.hidden = feedbackType !== "correct";
     this.debuggingCorrection.textContent = feedback?.correction ?? "";
     this.debuggingAction.hidden = feedbackType !== "correct";
     this.debuggingAction.dataset.action = "advance";
-    this.debuggingAction.textContent =
-      debugging.challengeIndex === DEBUG_CHALLENGES.length - 1
+    this.debuggingAction.textContent = isSwitchPuzzle
+      ? "REPAIR AND ACTIVATE SWITCH"
+      : debugging.challengeIndex === DEBUG_CHALLENGES.length - 1
         ? "COMPLETE LEVEL 1"
         : "RETURN TO LAB";
     if (
@@ -248,11 +303,16 @@ export class GameUI {
       game.nextLevelPreview && !this.renderedNextLevelPreview;
     const isReturningToCompletion =
       this.renderedNextLevelPreview && !game.nextLevelPreview;
+    const isSwitchPuzzle =
+      game.debugging.active &&
+      game.debugging.context === "environment-switch";
     this.levelIntro.hidden = game.levelStarted || game.levelComplete;
-    this.levelGameplay.hidden = !game.levelStarted || game.levelComplete;
+    this.levelGameplay.hidden = isSwitchPuzzle
+      ? false
+      : !game.levelStarted || game.levelComplete;
     this.levelCompletePanel.hidden =
       !game.levelComplete || game.nextLevelPreview;
-    this.levelNextPanel.hidden = !game.nextLevelPreview;
+    this.levelNextPanel.hidden = !game.nextLevelPreview || isSwitchPuzzle;
     if (isOpeningNextLevel || isReturningToCompletion) {
       this.levelScreenLabel.innerHTML = game.nextLevelPreview
         ? 'LEVEL 02 <span>//</span> ENVIRONMENT PREVIEW'
@@ -276,12 +336,21 @@ export class GameUI {
       this.levelName.textContent = game.level.name;
     }
 
-    const challengeCount = DEBUG_CHALLENGES.length;
-    const solvedCount = game.debugging.solvedChallengeIds.length;
+    const switchPuzzle = game.debugging.context === "environment-switch";
+    const challengeCount = switchPuzzle
+      ? ENVIRONMENT_SWITCH_CHALLENGES.length
+      : DEBUG_CHALLENGES.length;
+    const solvedCount = switchPuzzle
+      ? game.solvedSwitchIds.length
+      : game.debugging.solvedChallengeIds.length;
     this.levelProgress.value = solvedCount;
     this.levelProgress.max = challengeCount;
-    this.levelProgressLabel.textContent =
-      `CHECKPOINTS ${solvedCount} / ${challengeCount}`;
+    this.levelProgressLabel.textContent = switchPuzzle
+      ? `SWITCHES ${solvedCount} / ${challengeCount}`
+      : `CHECKPOINTS ${solvedCount} / ${challengeCount}`;
+    this.levelProgress.textContent = switchPuzzle
+      ? `${solvedCount} of ${challengeCount} switches repaired`
+      : `${solvedCount} of ${challengeCount} checkpoints`;
     this.levelScore.textContent = String(game.score).padStart(4, "0");
     this.levelCompleteProgress.textContent =
       `${solvedCount} / ${challengeCount} CHECKPOINTS SECURED`;
@@ -293,7 +362,19 @@ export class GameUI {
     } else if (game.environmentPreview && game.nearbyInteractiveObject) {
       const object = game.nearbyInteractiveObject;
       if (object.kind === "environment-switch") {
-        environmentStatus = `PRESS E TO TOGGLE: ${object.label}`;
+        if (
+          object.requiresActiveSwitchId &&
+          !game.level.objects.find(
+            (candidate) =>
+              candidate.id === object.requiresActiveSwitchId && candidate.active,
+          )
+        ) {
+          environmentStatus = "ACTIVATE PLATFORM POWER BEFORE SECURITY";
+        } else if (!object.repaired) {
+          environmentStatus = `PRESS E TO DEBUG: ${object.label}`;
+        } else {
+          environmentStatus = `PRESS E TO TOGGLE: ${object.label}`;
+        }
       } else if (object.kind === "locked-door") {
         environmentStatus = object.unlocked
           ? "DATA VAULT ACCESS GRANTED"
@@ -317,11 +398,13 @@ export class GameUI {
       this.inputStatus.textContent = inputStatus;
     }
 
-    this.renderDebugging(game.debugging);
+    this.renderDebugging(game.debugging, game);
 
     const feedback = game.interactionFeedback;
     let interactionStatus;
-    if (game.levelComplete) {
+    if (game.environmentPreview && game.debugging.active) {
+      interactionStatus = "LEVEL 2 SWITCH DIAGNOSTIC ACTIVE";
+    } else if (game.levelComplete && !game.environmentPreview) {
       interactionStatus = "LEVEL 1 COMPLETE — ALL CHECKPOINTS SECURED";
     } else if (!game.levelStarted) {
       interactionStatus = "";

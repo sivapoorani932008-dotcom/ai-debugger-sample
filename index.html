@@ -177,10 +177,16 @@
                 aria-labelledby="debugging-title"
                 hidden
               >
-                <p class="eyebrow">ROBOT DIAGNOSTICS <span>//</span> SELECT THE BUG</p>
+                <p class="eyebrow" data-debugging-eyebrow>
+                  ROBOT DIAGNOSTICS <span>//</span> SELECT THE BUG
+                </p>
                 <h3 id="debugging-title" data-debugging-title></h3>
                 <p class="debugging-diagnosis" data-debugging-diagnosis></p>
-                <label class="debugging-progress-label" for="debugging-progress">
+                <label
+                  class="debugging-progress-label"
+                  data-debugging-progress-label
+                  for="debugging-progress"
+                >
                   LEVEL 1 CHECKPOINTS
                 </label>
                 <progress
@@ -190,7 +196,7 @@
                   value="0"
                   max="5"
                 >0 of 5 checkpoints saved</progress>
-                <p class="debugging-hint">
+                <p class="debugging-hint" data-debugging-hint>
                   Read each line and select the condition that prevents the robot
                   from working.
                 </p>
@@ -275,12 +281,12 @@
               </div>
               <p class="level-intro-copy">
                 Explore the advanced digital lab. Move and jump through the
-                room, then press <kbd>E</kbd> near a switch to power electronic
-                platforms or release the data vault door.
+                room, then press <kbd>E</kbd> at a switch to inspect its code.
+                Repair the platform relay before you tackle security.
               </p>
               <p class="level-intro-copy">
-                The data node marks where advanced puzzles will begin.
-                <strong>Level 2 puzzles are coming soon.</strong>
+                Solve each switch diagnostic to activate it. Repaired switches
+                can be toggled again with <kbd>E</kbd>.
               </p>
               <p
                 class="environment-status"

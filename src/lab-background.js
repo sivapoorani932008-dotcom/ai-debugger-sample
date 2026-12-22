@@ -281,6 +281,8 @@ function drawPlatforms(context, platforms, accent, time) {
 
 function drawEnvironmentSwitch(context, object, accent, time) {
   const active = object.active;
+  const repaired = object.repaired === true;
+  const stateColor = !repaired ? "#ffb36b" : active ? accent : "#81929a";
   const centerX = object.x + object.width / 2;
   const trackTop = object.y + 19;
 
@@ -294,12 +296,16 @@ function drawEnvironmentSwitch(context, object, accent, time) {
   );
   context.fillStyle = "#10232e";
   context.fill();
-  context.strokeStyle = active ? accent : "rgba(116, 161, 175, 0.68)";
+  context.strokeStyle = stateColor;
+  context.shadowColor = stateColor;
+  context.shadowBlur = !repaired ? 5 + Math.sin(time * 4) * 2 : active ? 5 : 0;
   context.lineWidth = 1.4;
   context.stroke();
+  context.shadowBlur = 0;
 
-  context.fillStyle = active ? accent : "#71828b";
-  context.globalAlpha = active ? 0.65 + Math.sin(time * 3) * 0.2 : 0.48;
+  context.fillStyle = stateColor;
+  context.globalAlpha =
+    !repaired || active ? 0.65 + Math.sin(time * 3) * 0.2 : 0.48;
   context.beginPath();
   context.arc(centerX, object.y + 9, 2.5, 0, Math.PI * 2);
   context.fill();
@@ -314,22 +320,26 @@ function drawEnvironmentSwitch(context, object, accent, time) {
   context.save();
   context.translate(centerX, trackTop + 10);
   context.rotate(active ? -0.5 : 0.5);
-  context.strokeStyle = active ? accent : "#81929a";
+  context.strokeStyle = stateColor;
   context.lineWidth = 3;
   context.beginPath();
   context.moveTo(0, 5);
   context.lineTo(0, -5);
   context.stroke();
-  context.fillStyle = active ? "#c4fff3" : "#8b9ba2";
+  context.fillStyle = active ? "#c4fff3" : stateColor;
   context.beginPath();
   context.arc(0, -5, 3, 0, Math.PI * 2);
   context.fill();
   context.restore();
 
-  context.fillStyle = active ? accent : "#87959b";
+  context.fillStyle = stateColor;
   context.font = "5px monospace";
   context.textAlign = "center";
-  context.fillText(active ? "ONLINE" : "STANDBY", centerX, object.y + 48);
+  context.fillText(
+    !repaired ? "FAULT" : active ? "ONLINE" : "STANDBY",
+    centerX,
+    object.y + 48,
+  );
   context.textAlign = "start";
 }
 

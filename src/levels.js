@@ -52,6 +52,7 @@ const DATA_LAB_OBJECTS = Object.freeze([
     label: "PLATFORM POWER SWITCH",
     kind: "environment-switch",
     switchType: "platforms",
+    challengeId: "platform-power-logic",
     controlsPlatforms: Object.freeze([
       "data-platform-1",
       "data-platform-2",
@@ -65,6 +66,7 @@ const DATA_LAB_OBJECTS = Object.freeze([
     solid: false,
     interactive: true,
     active: false,
+    repaired: false,
   }),
   Object.freeze({
     id: "data-node",
@@ -83,6 +85,8 @@ const DATA_LAB_OBJECTS = Object.freeze([
     kind: "environment-switch",
     switchType: "door",
     controlsDoorId: "data-vault-door",
+    challengeId: "security-release-logic",
+    requiresActiveSwitchId: "platform-power-switch",
     x: 664,
     y: 356,
     width: 40,
@@ -90,6 +94,7 @@ const DATA_LAB_OBJECTS = Object.freeze([
     solid: false,
     interactive: true,
     active: false,
+    repaired: false,
   }),
   Object.freeze({
     id: "data-vault-door",

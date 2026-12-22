@@ -1,6 +1,6 @@
 # AI Debugger
 
-AI Debugger is a 2D browser game project for **Project G0462**. Play Level 1 as DebugBot in a cyber-themed Canvas laboratory: learn the controls, inspect simple robot logic at a terminal, and find the faulty condition in five beginner-friendly malfunction scenarios. Level 2 opens into an advanced digital lab preview with interactive switches, a security door, and electronic platforms.
+AI Debugger is a 2D browser game project for **Project G0462**. Play Level 1 as DebugBot in a cyber-themed Canvas laboratory: learn the controls, inspect simple robot logic at a terminal, and find the faulty condition in five beginner-friendly malfunction scenarios. Level 2 opens into an advanced digital lab preview with switch diagnostics, a security door, and electronic platforms.
 
 ## Project structure
 
@@ -29,12 +29,12 @@ AI Debugger is a 2D browser game project for **Project G0462**. Play Level 1 as 
 
 - Move left/right with the arrow keys or **A/D**.
 - Jump with **Up**, **W**, or **Space**.
-- Press **E** near the debug terminal to inspect the next Level 1 puzzle, or toggle Level 2 lab switches.
+- Press **E** near the debug terminal to inspect the next Level 1 puzzle or interact with Level 2 switches.
 - DebugBot accelerates smoothly, jumps with gravity, collides with solid lab geometry, and is kept within level bounds.
 
 ## Debugging
 
-Choose **Play** to read the Level 1 briefing and start the level. Move DebugBot to the lab terminal and press **E** to inspect a malfunction. Compare each logic condition to the robot's problem and select the line that does not fit. Incorrect selections give a scenario-specific hint and do not reduce your score; correct selections explain the fix, earn 100 points, and save a checkpoint. Return to the terminal for the next puzzle. Solving all five malfunctions completes Level 1. **Continue** opens the Level 2 environment preview, where switches control electronic platforms and the data-vault door; advanced puzzles are coming soon. **Replay Level 1** restarts the tutorial.
+Choose **Play** to read the Level 1 briefing and start the level. Move DebugBot to the lab terminal and press **E** to inspect a malfunction. Compare each logic condition to the robot's problem and select the line that does not fit. Incorrect selections give a scenario-specific hint and do not reduce your score; correct selections explain the fix, earn 100 points, and save a checkpoint. Return to the terminal for the next puzzle. Solving all five malfunctions completes Level 1. **Continue** opens the Level 2 environment preview. Debug the platform relay before activating it, then use its powered platforms and solve the security switch diagnostic to unlock the data-vault door. Repaired switches can be toggled with **E**. **Replay Level 1** restarts the tutorial.
 
 ## Run locally
 

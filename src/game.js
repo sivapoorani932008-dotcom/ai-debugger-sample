@@ -1,5 +1,8 @@
 import { findNearbyInteractiveObject } from "./collision.js";
-import { DEBUG_CHALLENGES } from "./debug-challenges.js";
+import {
+  DEBUG_CHALLENGES,
+  ENVIRONMENT_SWITCH_CHALLENGES,
+} from "./debug-challenges.js";
 import { createLevelInstance, LEVELS } from "./levels.js";
 import { createPlayer, updatePlayer } from "./player.js";
 
@@ -8,7 +11,9 @@ const POINTS_PER_CHALLENGE = 100;
 function createDebuggingState() {
   return {
     active: false,
+    context: "level1",
     challengeIndex: 0,
+    environmentChallengeId: null,
     solvedChallengeIds: [],
     selectedLineId: null,
     feedback: null,
@@ -39,11 +44,34 @@ export function createGame() {
     environmentFeedback: null,
     environmentFeedbackExpiresAt: 0,
     score: 0,
+    solvedSwitchIds: [],
     debugging: createDebuggingState(),
     level,
     levelCount: LEVELS.length,
     player: createPlayer(level.spawn),
   };
+}
+
+export function getCurrentDebugChallenge(debugging) {
+  if (debugging.context === "environment-switch") {
+    const challenge = ENVIRONMENT_SWITCH_CHALLENGES.find(
+      (candidate) => candidate.id === debugging.environmentChallengeId,
+    );
+    if (!challenge) {
+      throw new RangeError(
+        `Unknown environment challenge: ${debugging.environmentChallengeId}.`,
+      );
+    }
+    return challenge;
+  }
+
+  const challenge = DEBUG_CHALLENGES[debugging.challengeIndex];
+  if (!challenge) {
+    throw new RangeError(
+      `No debugging challenge exists at index ${debugging.challengeIndex}.`,
+    );
+  }
+  return challenge;
 }
 
 export function updateGame(game, inputState, deltaSeconds) {
@@ -98,26 +126,34 @@ export function updateGame(game, inputState, deltaSeconds) {
 
 function interactWithEnvironment(game, object) {
   if (object.kind === "environment-switch") {
-    object.active = !object.active;
-
-    if (object.controlsPlatforms) {
-      for (const platform of game.level.platforms) {
-        if (object.controlsPlatforms.includes(platform.id)) {
-          platform.active = object.active;
-        }
+    if (object.requiresActiveSwitchId) {
+      const requiredSwitch = game.level.objects.find(
+        (candidate) => candidate.id === object.requiresActiveSwitchId,
+      );
+      if (!requiredSwitch) {
+        throw new Error(
+          `Switch ${object.id} references a missing prerequisite switch.`,
+        );
       }
+      if (!requiredSwitch.active) {
+        game.environmentFeedback =
+          `${requiredSwitch.label} MUST BE ONLINE FIRST`;
+        game.environmentFeedbackExpiresAt = game.elapsedSeconds + 2;
+        return;
+      }
+    }
+
+    if (!object.repaired) {
+      startEnvironmentSwitchDebugging(game, object);
+      return;
+    }
+
+    setEnvironmentSwitchActive(game, object, !object.active);
+    if (object.controlsPlatforms) {
       game.environmentFeedback = object.active
         ? "POWER SWITCH ON — ELECTRONIC PLATFORMS ACTIVE"
         : "POWER SWITCH OFF — ELECTRONIC PLATFORMS DISABLED";
     } else if (object.controlsDoorId) {
-      const door = game.level.objects.find(
-        (candidate) => candidate.id === object.controlsDoorId,
-      );
-      if (!door) {
-        throw new Error(`Switch ${object.id} references a missing door.`);
-      }
-      door.unlocked = object.active;
-      door.solid = !object.active;
       game.environmentFeedback = object.active
         ? "SECURITY SWITCH ON — DATA VAULT UNLOCKED"
         : "SECURITY SWITCH OFF — DATA VAULT LOCKED";
@@ -127,12 +163,57 @@ function interactWithEnvironment(game, object) {
       ? "DATA VAULT ACCESS GRANTED"
       : "DATA VAULT LOCKED — ACTIVATE THE SECURITY SWITCH";
   } else if (object.kind === "data-node") {
-    game.environmentFeedback = "DATA NODE READY — ADVANCED PUZZLES COMING SOON";
+    game.environmentFeedback =
+      "SWITCH DIAGNOSTICS ONLINE — MAINFRAME PUZZLES COMING SOON";
   } else {
     game.environmentFeedback = `${object.label} INSPECTED`;
   }
 
   game.environmentFeedbackExpiresAt = game.elapsedSeconds + 2;
+}
+
+function startEnvironmentSwitchDebugging(game, object) {
+  const challenge = ENVIRONMENT_SWITCH_CHALLENGES.find(
+    (candidate) => candidate.id === object.challengeId,
+  );
+  if (!challenge || challenge.switchId !== object.id) {
+    throw new Error(`Switch ${object.id} has no matching diagnostic puzzle.`);
+  }
+
+  game.debugging.active = true;
+  game.debugging.context = "environment-switch";
+  game.debugging.environmentChallengeId = challenge.id;
+  game.debugging.selectedLineId = null;
+  game.debugging.feedback = null;
+  game.environmentFeedback = null;
+}
+
+function setEnvironmentSwitchActive(game, object, active) {
+  object.active = active;
+  if (object.controlsPlatforms) {
+    for (const platformId of object.controlsPlatforms) {
+      const platform = game.level.platforms.find(
+        (candidate) => candidate.id === platformId,
+      );
+      if (!platform) {
+        throw new Error(
+          `Switch ${object.id} references a missing platform: ${platformId}.`,
+        );
+      }
+      platform.active = active;
+    }
+  }
+
+  if (object.controlsDoorId) {
+    const door = game.level.objects.find(
+      (candidate) => candidate.id === object.controlsDoorId,
+    );
+    if (!door) {
+      throw new Error(`Switch ${object.id} references a missing door.`);
+    }
+    door.unlocked = active;
+    door.solid = !active;
+  }
 }
 
 export function startLevel(game) {
@@ -149,13 +230,13 @@ export function chooseDebugLine(game, lineId) {
   const debugging = game.debugging;
   if (
     !debugging.active ||
-    game.levelComplete ||
+    (game.levelComplete && debugging.context !== "environment-switch") ||
     debugging.feedback?.type === "correct"
   ) {
     return;
   }
 
-  const challenge = DEBUG_CHALLENGES[debugging.challengeIndex];
+  const challenge = getCurrentDebugChallenge(debugging);
   const line = challenge.lines.find((candidate) => candidate.id === lineId);
   if (!line) {
     throw new RangeError(`Unknown code line: ${lineId}.`);
@@ -163,7 +244,16 @@ export function chooseDebugLine(game, lineId) {
 
   debugging.selectedLineId = lineId;
   if (lineId === challenge.faultyLineId) {
-    if (!debugging.solvedChallengeIds.includes(challenge.id)) {
+    if (
+      debugging.context === "environment-switch" &&
+      !game.solvedSwitchIds.includes(challenge.switchId)
+    ) {
+      game.solvedSwitchIds.push(challenge.switchId);
+      game.score += POINTS_PER_CHALLENGE;
+    } else if (
+      debugging.context !== "environment-switch" &&
+      !debugging.solvedChallengeIds.includes(challenge.id)
+    ) {
       debugging.solvedChallengeIds.push(challenge.id);
       game.score += POINTS_PER_CHALLENGE;
     }
@@ -187,8 +277,33 @@ export function advanceDebugging(game) {
   if (
     !debugging.active ||
     debugging.feedback?.type !== "correct" ||
-    game.levelComplete
+    (game.levelComplete && debugging.context !== "environment-switch")
   ) {
+    return;
+  }
+
+  if (debugging.context === "environment-switch") {
+    const challenge = getCurrentDebugChallenge(debugging);
+    const environmentSwitch = game.level.objects.find(
+      (object) => object.id === challenge.switchId,
+    );
+    if (!environmentSwitch) {
+      throw new Error(
+        `Challenge ${challenge.id} references a missing switch.`,
+      );
+    }
+
+    environmentSwitch.repaired = true;
+    setEnvironmentSwitchActive(game, environmentSwitch, true);
+    game.environmentFeedback = environmentSwitch.controlsPlatforms
+      ? "RELAY REPAIRED — ELECTRONIC PLATFORMS ONLINE"
+      : "SECURITY LOGIC REPAIRED — DATA VAULT UNLOCKED";
+    game.environmentFeedbackExpiresAt = game.elapsedSeconds + 3;
+    debugging.active = false;
+    debugging.context = "level1";
+    debugging.environmentChallengeId = null;
+    debugging.selectedLineId = null;
+    debugging.feedback = null;
     return;
   }
 
@@ -217,6 +332,7 @@ export function replayDebugging(game) {
     game.environmentPreview = false;
     game.environmentFeedback = null;
     game.environmentFeedbackExpiresAt = 0;
+    game.solvedSwitchIds = [];
     game.score = 0;
     game.levelStarted = true;
     game.checkpointMessage = null;
@@ -232,6 +348,7 @@ export function continueLevel(game) {
     game.currentLevelIndex = 1;
     game.level = createLevelInstance(1);
     game.player = createPlayer(game.level.spawn);
+    game.solvedSwitchIds = [];
     game.environmentFeedback = null;
     game.environmentFeedbackExpiresAt = 0;
     game.nearbyInteractiveObject = null;
@@ -252,6 +369,14 @@ export function returnToLevelComplete(game) {
 }
 
 export function closeDebugging(game) {
+  if (game.debugging.context === "environment-switch") {
+    game.debugging.active = false;
+    game.debugging.context = "level1";
+    game.debugging.environmentChallengeId = null;
+    game.debugging.selectedLineId = null;
+    game.debugging.feedback = null;
+    return;
+  }
   game.debugging.active = false;
   game.player.velocityX = 0;
   if (game.debugging.feedback?.type === "correct") {

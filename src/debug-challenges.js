@@ -115,3 +115,54 @@ export const DEBUG_CHALLENGES = Object.freeze([
     ]),
   }),
 ]);
+
+export const ENVIRONMENT_SWITCH_CHALLENGES = Object.freeze([
+  Object.freeze({
+    id: "platform-power-logic",
+    switchId: "platform-power-switch",
+    title: "PLATFORM RELAY OFFLINE",
+    diagnosis: "The relay should power the platforms when the grid is online.",
+    faultyLineId: "enable-platforms-offline",
+    hint: "The relay must activate only when the grid is online.",
+    correction: 'if (gridStatus === "ONLINE") { platformsEnabled = true; }',
+    explanation: "The relay was checking for an offline grid before powering up.",
+    lines: Object.freeze([
+      Object.freeze({
+        id: "enable-platforms-online",
+        code: 'if (gridStatus === "ONLINE") { platformsEnabled = true; }',
+      }),
+      Object.freeze({
+        id: "enable-platforms-offline",
+        code: 'if (gridStatus === "OFFLINE") { platformsEnabled = true; }',
+      }),
+      Object.freeze({
+        id: "check-platform-relay",
+        code: "if (relayReady) { checkPlatforms(); }",
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: "security-release-logic",
+    switchId: "security-switch",
+    title: "VAULT SECURITY LOCKED",
+    diagnosis: "The vault should unlock after the security check passes.",
+    faultyLineId: "unlock-before-security",
+    hint: "The vault should unlock only when the security check passes.",
+    correction: "if (securityCheckPassed) { vaultUnlocked = true; }",
+    explanation: "The vault was being unlocked when the security check failed.",
+    lines: Object.freeze([
+      Object.freeze({
+        id: "unlock-after-security",
+        code: "if (securityCheckPassed) { vaultUnlocked = true; }",
+      }),
+      Object.freeze({
+        id: "unlock-before-security",
+        code: "if (!securityCheckPassed) { vaultUnlocked = true; }",
+      }),
+      Object.freeze({
+        id: "audit-vault-access",
+        code: "if (vaultUnlocked) { writeAccessLog(); }",
+      }),
+    ]),
+  }),
+]);
