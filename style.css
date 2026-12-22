@@ -149,6 +149,7 @@ body::before {
   width: 100%;
   height: 100%;
   inset: 0;
+  pointer-events: none;
 }
 
 .panel-label {
@@ -1299,4 +1300,13 @@ kbd {
 .hud-control-button[aria-pressed="true"] {
   border-color: #ffb36b;
   color: #ffb36b;
+}
+
+.menu-button {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.menu-button:active {
+  transform: translateY(1px) scale(0.99);
 }
