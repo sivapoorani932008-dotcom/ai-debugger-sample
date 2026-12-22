@@ -53,6 +53,7 @@ export function createGame() {
     resourceFailure: false,
     level2Complete: false,
     level3Unlocked: false,
+    gameComplete: false,
     score: 0,
     solvedSwitchIds: [],
     rewardedSwitchChallengeIds: [],
@@ -116,12 +117,15 @@ export function updateGame(game, inputState, deltaSeconds) {
   const canMovePlayer =
     !game.resourceFailure &&
     !game.level2Complete &&
+    !game.gameComplete &&
     (game.environmentPreview || (game.levelStarted && !game.levelComplete));
-  for (const object of game.level.objects) {
-    if (object.kind === "moving-obstacle") {
-      const wave = Math.sin(game.elapsedSeconds * object.speed + object.phase);
-      object.x = object.baseX + wave * (object.rangeX ?? 0);
-      object.y = object.baseY + wave * (object.rangeY ?? 0);
+  if (!game.gameComplete) {
+    for (const object of game.level.objects) {
+      if (object.kind === "moving-obstacle") {
+        const wave = Math.sin(game.elapsedSeconds * object.speed + object.phase);
+        object.x = object.baseX + wave * (object.rangeX ?? 0);
+        object.y = object.baseY + wave * (object.rangeY ?? 0);
+      }
     }
   }
   if (!canMovePlayer || game.debugging.active) {
@@ -431,9 +435,15 @@ export function advanceDebugging(game) {
     debugging.environmentChallengeId = null;
     debugging.selectedLineId = null;
     debugging.feedback = null;
-    game.checkpointMessage =
-      `STEP ${challenge.step} / ${ADVANCED_DEBUG_CHALLENGES.length} COMPLETE — ${challenge.title}`;
-    game.checkpointMessageExpiresAt = game.elapsedSeconds + 3;
+    if (game.solvedAdvancedIds.length >= ADVANCED_DEBUG_CHALLENGES.length) {
+      game.gameComplete = true;
+      game.checkpointMessage = "ALL SYSTEMS RESTORED — AI CORE ONLINE";
+      game.checkpointMessageExpiresAt = game.elapsedSeconds + 6;
+    } else {
+      game.checkpointMessage =
+        `STEP ${challenge.step} / ${ADVANCED_DEBUG_CHALLENGES.length} COMPLETE — ${challenge.title}`;
+      game.checkpointMessageExpiresAt = game.elapsedSeconds + 3;
+    }
     return;
   }
 
@@ -484,21 +494,24 @@ export function advanceDebugging(game) {
 }
 
 export function replayDebugging(game) {
-  if (game.levelComplete) {
+  if (game.levelComplete || game.gameComplete) {
     game.debugging = createDebuggingState();
     game.level = createLevelInstance(0);
     game.player = createPlayer(game.level.spawn);
     game.currentLevelIndex = 0;
     game.levelComplete = false;
+    game.level2Complete = false;
+    game.level3Unlocked = false;
+    game.gameComplete = false;
     game.nextLevelPreview = false;
     game.environmentPreview = false;
     game.environmentFeedback = null;
     game.environmentFeedbackExpiresAt = 0;
     game.debugEnergy = STARTING_DEBUG_ENERGY;
     game.resourceFailure = false;
-    game.level2Complete = false;
     game.solvedSwitchIds = [];
     game.rewardedSwitchChallengeIds = [];
+    game.solvedAdvancedIds = [];
     game.score = 0;
     game.levelStarted = true;
     game.checkpointMessage = null;

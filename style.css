@@ -1239,3 +1239,20 @@ kbd {
     letter-spacing: 0.06em;
   }
 }
+
+@keyframes victory-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 18px rgba(104, 255, 208, 0.35);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 34px rgba(104, 255, 208, 0.72);
+  }
+}
+
+.victory-emblem {
+  color: #68ffd0;
+  border-color: rgba(104, 255, 208, 0.6);
+  animation: victory-pulse 2s ease-in-out infinite;
+}

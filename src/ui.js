@@ -71,6 +71,12 @@ export class GameUI {
     this.level2ReplayButton = root.querySelector(
       '[data-level-action="replay-level2"]',
     );
+    this.gameCompletePanel = root.querySelector("[data-game-complete]");
+    this.gameCompleteTitle = root.querySelector("#game-complete-title");
+    this.gameCompleteScore = root.querySelector("[data-game-complete-score]");
+    this.gameReplayButton = root.querySelector(
+      '[data-level-action="replay-game"]',
+    );
     this.environmentStatus = root.querySelector("[data-environment-status]");
     this.levelStartButton = root.querySelector('[data-level-action="start"]');
     this.levelReplayButton = root.querySelector('[data-level-action="replay"]');
@@ -124,6 +130,7 @@ export class GameUI {
     this.renderedNextLevelPreview = false;
     this.renderedResourceFailure = false;
     this.renderedLevel2Complete = false;
+    this.renderedGameComplete = false;
     this.renderedFeedbackType = null;
     this.handleClick = this.handleClick.bind(this);
     root.addEventListener("click", this.handleClick);
@@ -154,6 +161,10 @@ export class GameUI {
       !this.level2CompleteEnergy ||
       !this.level2ContinueButton ||
       !this.level2ReplayButton ||
+      !this.gameCompletePanel ||
+      !this.gameCompleteTitle ||
+      !this.gameCompleteScore ||
+      !this.gameReplayButton ||
       !this.environmentStatus ||
       !this.levelStartButton ||
       !this.levelReplayButton ||
@@ -219,6 +230,10 @@ export class GameUI {
     }
     if (levelAction === this.level2ReplayButton) {
       this.onRetryEnvironment();
+      return;
+    }
+    if (levelAction === this.gameReplayButton) {
+      this.onReplay();
       return;
     }
 
@@ -386,6 +401,8 @@ export class GameUI {
       this.renderedResourceFailure && !game.resourceFailure;
     const isCompletingLevel2 =
       game.level2Complete && !this.renderedLevel2Complete;
+    const isCompletingGame =
+      game.gameComplete && !this.renderedGameComplete;
     const isSwitchPuzzle =
       game.debugging.active &&
       game.debugging.context === "environment-switch";
@@ -395,16 +412,20 @@ export class GameUI {
       : !game.levelStarted ||
         game.levelComplete ||
         game.resourceFailure ||
-        game.level2Complete;
+        game.level2Complete ||
+        game.gameComplete;
     this.levelCompletePanel.hidden =
       !game.levelComplete || game.nextLevelPreview;
     this.levelNextPanel.hidden =
       !game.nextLevelPreview ||
       isSwitchPuzzle ||
       game.resourceFailure ||
-      game.level2Complete;
+      game.level2Complete ||
+      game.gameComplete;
     this.levelFailurePanel.hidden = !game.resourceFailure;
     this.level2CompletePanel.hidden = !game.level2Complete;
+    this.gameCompletePanel.hidden = !game.gameComplete;
+    this.gameCompleteScore.textContent = `${game.score} POINTS`;
     this.level2CompleteProgress.textContent =
       `${game.solvedSwitchIds.length} / ${ENVIRONMENT_SWITCH_CHALLENGES.length} SYSTEMS FIXED`;
     this.level2CompleteScore.textContent = `${game.score} POINTS`;
@@ -448,6 +469,7 @@ export class GameUI {
     this.renderedNextLevelPreview = game.nextLevelPreview;
     this.renderedResourceFailure = game.resourceFailure;
     this.renderedLevel2Complete = game.level2Complete;
+    this.renderedGameComplete = game.gameComplete;
 
     const levelNumber = `LEVEL ${String(
       game.currentLevelIndex + 1,
@@ -558,7 +580,9 @@ export class GameUI {
     if (this.interactionStatus.textContent.trim() !== interactionStatus) {
       this.interactionStatus.textContent = interactionStatus;
     }
-    if (isCompletingLevel2) {
+    if (isCompletingGame) {
+      this.gameCompleteTitle.focus();
+    } else if (isCompletingLevel2) {
       this.level2CompleteTitle.focus();
     } else if (isResourceFailure) {
       this.levelFailureTitle.focus();
