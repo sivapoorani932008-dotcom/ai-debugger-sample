@@ -1,6 +1,6 @@
 import { findNearbyInteractiveObject } from "./collision.js";
 import { DEBUG_CHALLENGES } from "./debug-challenges.js";
-import { getLevel, LEVELS } from "./levels.js";
+import { createLevelInstance, LEVELS } from "./levels.js";
 import { createPlayer, updatePlayer } from "./player.js";
 
 const POINTS_PER_CHALLENGE = 100;
@@ -16,7 +16,7 @@ function createDebuggingState() {
 }
 
 export function createGame() {
-  const level = getLevel(0);
+  const level = createLevelInstance(0);
 
   return {
     currentLevelIndex: 0,
@@ -35,6 +35,9 @@ export function createGame() {
     levelStarted: false,
     levelComplete: false,
     nextLevelPreview: false,
+    environmentPreview: false,
+    environmentFeedback: null,
+    environmentFeedbackExpiresAt: 0,
     score: 0,
     debugging: createDebuggingState(),
     level,
@@ -48,23 +51,34 @@ export function updateGame(game, inputState, deltaSeconds) {
   game.elapsedSeconds += Math.max(0, deltaSeconds);
   game.inputState = { ...inputState };
   if (
+    game.environmentFeedback &&
+    game.elapsedSeconds >= game.environmentFeedbackExpiresAt
+  ) {
+    game.environmentFeedback = null;
+  }
+  if (
     game.checkpointMessage &&
     game.elapsedSeconds >= game.checkpointMessageExpiresAt
   ) {
     game.checkpointMessage = null;
   }
-  if (!game.levelStarted || game.levelComplete || game.debugging.active) {
+  const canMovePlayer =
+    game.environmentPreview || (game.levelStarted && !game.levelComplete);
+  if (!canMovePlayer || game.debugging.active) {
     game.player.velocityX = 0;
   } else {
     updatePlayer(game.player, game.inputState, deltaSeconds, game.level);
   }
   game.nearbyInteractiveObject =
-    game.levelStarted && !game.levelComplete
+    canMovePlayer
       ? findNearbyInteractiveObject(game.player, game.level.objects)
       : null;
 
-  if (
+  if (interactPressed && game.environmentPreview && game.nearbyInteractiveObject) {
+    interactWithEnvironment(game, game.nearbyInteractiveObject);
+  } else if (
     interactPressed &&
+    !game.environmentPreview &&
     !game.debugging.active &&
     game.nearbyInteractiveObject
   ) {
@@ -80,6 +94,45 @@ export function updateGame(game, inputState, deltaSeconds) {
   ) {
     game.interactionFeedback = null;
   }
+}
+
+function interactWithEnvironment(game, object) {
+  if (object.kind === "environment-switch") {
+    object.active = !object.active;
+
+    if (object.controlsPlatforms) {
+      for (const platform of game.level.platforms) {
+        if (object.controlsPlatforms.includes(platform.id)) {
+          platform.active = object.active;
+        }
+      }
+      game.environmentFeedback = object.active
+        ? "POWER SWITCH ON — ELECTRONIC PLATFORMS ACTIVE"
+        : "POWER SWITCH OFF — ELECTRONIC PLATFORMS DISABLED";
+    } else if (object.controlsDoorId) {
+      const door = game.level.objects.find(
+        (candidate) => candidate.id === object.controlsDoorId,
+      );
+      if (!door) {
+        throw new Error(`Switch ${object.id} references a missing door.`);
+      }
+      door.unlocked = object.active;
+      door.solid = !object.active;
+      game.environmentFeedback = object.active
+        ? "SECURITY SWITCH ON — DATA VAULT UNLOCKED"
+        : "SECURITY SWITCH OFF — DATA VAULT LOCKED";
+    }
+  } else if (object.kind === "locked-door") {
+    game.environmentFeedback = object.unlocked
+      ? "DATA VAULT ACCESS GRANTED"
+      : "DATA VAULT LOCKED — ACTIVATE THE SECURITY SWITCH";
+  } else if (object.kind === "data-node") {
+    game.environmentFeedback = "DATA NODE READY — ADVANCED PUZZLES COMING SOON";
+  } else {
+    game.environmentFeedback = `${object.label} INSPECTED`;
+  }
+
+  game.environmentFeedbackExpiresAt = game.elapsedSeconds + 2;
 }
 
 export function startLevel(game) {
@@ -156,9 +209,14 @@ export function advanceDebugging(game) {
 export function replayDebugging(game) {
   if (game.levelComplete) {
     game.debugging = createDebuggingState();
+    game.level = createLevelInstance(0);
     game.player = createPlayer(game.level.spawn);
+    game.currentLevelIndex = 0;
     game.levelComplete = false;
     game.nextLevelPreview = false;
+    game.environmentPreview = false;
+    game.environmentFeedback = null;
+    game.environmentFeedbackExpiresAt = 0;
     game.score = 0;
     game.levelStarted = true;
     game.checkpointMessage = null;
@@ -170,11 +228,27 @@ export function replayDebugging(game) {
 export function continueLevel(game) {
   if (game.levelComplete) {
     game.nextLevelPreview = true;
+    game.environmentPreview = true;
+    game.currentLevelIndex = 1;
+    game.level = createLevelInstance(1);
+    game.player = createPlayer(game.level.spawn);
+    game.environmentFeedback = null;
+    game.environmentFeedbackExpiresAt = 0;
+    game.nearbyInteractiveObject = null;
   }
 }
 
 export function returnToLevelComplete(game) {
   game.nextLevelPreview = false;
+  if (game.environmentPreview) {
+    game.environmentPreview = false;
+    game.currentLevelIndex = 0;
+    game.level = createLevelInstance(0);
+    game.player = createPlayer(game.level.spawn);
+    game.environmentFeedback = null;
+    game.environmentFeedbackExpiresAt = 0;
+    game.nearbyInteractiveObject = null;
+  }
 }
 
 export function closeDebugging(game) {

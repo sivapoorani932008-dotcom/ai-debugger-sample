@@ -31,10 +31,12 @@ function getSolidObjects(level) {
 }
 
 function getPlatforms(level) {
-  return (level.platforms ?? []).map((platform) => ({
-    ...platform,
-    height: platform.height ?? 10,
-  }));
+  return (level.platforms ?? [])
+    .filter((platform) => platform.active !== false)
+    .map((platform) => ({
+      ...platform,
+      height: platform.height ?? 10,
+    }));
 }
 
 export function resolveHorizontalCollision(player, deltaSeconds, level) {

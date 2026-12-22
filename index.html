@@ -108,7 +108,9 @@
             aria-labelledby="ready-title"
             hidden
           >
-            <p class="eyebrow">LEVEL 01 <span>//</span> TRAINING SIMULATION</p>
+            <p class="eyebrow" data-level-screen-label>
+              LEVEL 01 <span>//</span> TRAINING SIMULATION
+            </p>
             <h2 id="ready-title" tabindex="-1">DEBUGGING BASICS</h2>
             <section
               class="level-intro"
@@ -268,12 +270,24 @@
               <h3 id="level-next-title" tabindex="-1">DATA STREAM</h3>
               <div class="ready-card">
                 <span class="core-status-light" aria-hidden="true"></span>
-                <span>LEVEL 02</span>
-                <b>COMING SOON</b>
+                <span>ENVIRONMENT PREVIEW</span>
+                <b>ONLINE</b>
               </div>
               <p class="level-intro-copy">
-                Level 1 is complete. The next laboratory is still being
-                prepared.
+                Explore the advanced digital lab. Move and jump through the
+                room, then press <kbd>E</kbd> near a switch to power electronic
+                platforms or release the data vault door.
+              </p>
+              <p class="level-intro-copy">
+                The data node marks where advanced puzzles will begin.
+                <strong>Level 2 puzzles are coming soon.</strong>
+              </p>
+              <p
+                class="environment-status"
+                data-environment-status
+                aria-live="polite"
+              >
+                Move to a glowing switch and press E to inspect it.
               </p>
               <button
                 class="menu-button menu-button-primary level-next-back"

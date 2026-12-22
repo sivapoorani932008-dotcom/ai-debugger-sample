@@ -28,6 +28,8 @@ export class GameUI {
 
     this.levelNumber = root.querySelector("[data-level-number]");
     this.levelName = root.querySelector("[data-level-name]");
+    this.levelScreenLabel = root.querySelector("[data-level-screen-label]");
+    this.levelHeading = root.querySelector("#ready-title");
     this.inputStatus = root.querySelector("[data-input-status]");
     this.interactionStatus = root.querySelector("[data-interaction-status]");
     this.levelIntro = root.querySelector("[data-level-intro]");
@@ -36,6 +38,7 @@ export class GameUI {
     this.levelCompleteTitle = root.querySelector("#level-complete-title");
     this.levelNextPanel = root.querySelector("[data-level-next]");
     this.levelNextTitle = root.querySelector("#level-next-title");
+    this.environmentStatus = root.querySelector("[data-environment-status]");
     this.levelStartButton = root.querySelector('[data-level-action="start"]');
     this.levelReplayButton = root.querySelector('[data-level-action="replay"]');
     this.levelContinueButton = root.querySelector(
@@ -80,6 +83,8 @@ export class GameUI {
     if (
       !this.levelNumber ||
       !this.levelName ||
+      !this.levelScreenLabel ||
+      !this.levelHeading ||
       !this.inputStatus ||
       !this.interactionStatus ||
       !this.levelIntro ||
@@ -88,6 +93,7 @@ export class GameUI {
       !this.levelCompleteTitle ||
       !this.levelNextPanel ||
       !this.levelNextTitle ||
+      !this.environmentStatus ||
       !this.levelStartButton ||
       !this.levelReplayButton ||
       !this.levelContinueButton ||
@@ -247,6 +253,14 @@ export class GameUI {
     this.levelCompletePanel.hidden =
       !game.levelComplete || game.nextLevelPreview;
     this.levelNextPanel.hidden = !game.nextLevelPreview;
+    if (isOpeningNextLevel || isReturningToCompletion) {
+      this.levelScreenLabel.innerHTML = game.nextLevelPreview
+        ? 'LEVEL 02 <span>//</span> ENVIRONMENT PREVIEW'
+        : 'LEVEL 01 <span>//</span> TRAINING SIMULATION';
+      this.levelHeading.textContent = game.nextLevelPreview
+        ? "DATA STREAM"
+        : "DEBUGGING BASICS";
+    }
     this.renderedLevelStarted = game.levelStarted;
     this.renderedLevelComplete = game.levelComplete;
     this.renderedNextLevelPreview = game.nextLevelPreview;
@@ -272,6 +286,25 @@ export class GameUI {
     this.levelCompleteProgress.textContent =
       `${solvedCount} / ${challengeCount} CHECKPOINTS SECURED`;
     this.levelCompleteScore.textContent = `${game.score} POINTS`;
+
+    let environmentStatus = "MOVE THROUGH THE DATA LAB WITH ARROW KEYS OR A / D";
+    if (game.environmentFeedback) {
+      environmentStatus = game.environmentFeedback;
+    } else if (game.environmentPreview && game.nearbyInteractiveObject) {
+      const object = game.nearbyInteractiveObject;
+      if (object.kind === "environment-switch") {
+        environmentStatus = `PRESS E TO TOGGLE: ${object.label}`;
+      } else if (object.kind === "locked-door") {
+        environmentStatus = object.unlocked
+          ? "DATA VAULT ACCESS GRANTED"
+          : "DATA VAULT LOCKED — FIND THE SECURITY SWITCH";
+      } else if (object.kind === "data-node") {
+        environmentStatus = "PRESS E TO INSPECT: DATA NODE";
+      }
+    }
+    if (this.environmentStatus.textContent !== environmentStatus) {
+      this.environmentStatus.textContent = environmentStatus;
+    }
 
     const activeInputs = Object.entries(game.inputState)
       .filter(([, isPressed]) => isPressed)
