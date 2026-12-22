@@ -77,7 +77,7 @@
             <p class="eyebrow">FIELD GUIDE <span>//</span> CONTROLS</p>
             <h2 id="instructions-title" tabindex="-1">INSTRUCTIONS</h2>
             <p class="detail-copy">
-              Finish Level 1 by finding three logic errors. Each solved puzzle saves a checkpoint.
+              Finish Level 1 by finding five logic errors. Each solved puzzle saves a checkpoint.
             </p>
             <div class="control-list">
               <div class="control-row">
@@ -122,7 +122,7 @@
               </div>
               <h3 id="level-intro-title">MISSION BRIEFING</h3>
               <p class="level-intro-copy">
-                Welcome to the cyber lab. DebugBot has three simple faults to
+                Welcome to the cyber lab. DebugBot has five simple faults to
                 fix before the lab can run safely.
               </p>
               <ol class="level-guide">
@@ -131,8 +131,8 @@
                 <li>Compare each code condition with the robot's problem and select the line that does not fit.</li>
               </ol>
               <p class="level-intro-copy">
-                Wrong answers are safe. Read the hint, try again, and each
-                solved puzzle saves a checkpoint.
+                Wrong answers are safe and never reduce your score. Read the
+                hint, try again, and earn 100 points for each repair.
               </p>
               <button
                 class="menu-button menu-button-primary level-start-button"
@@ -150,11 +150,16 @@
                 <span data-level-name>INITIALIZATION</span>
               </div>
               <p class="coming-soon" data-input-status>KEYBOARD INPUT READY</p>
-              <div class="level-progress">
-                <span data-level-progress-label>CHECKPOINTS 0 / 3</span>
-                <progress data-level-progress value="0" max="3">
-                  0 of 3 checkpoints
-                </progress>
+              <div class="level-metrics">
+                <div class="level-progress">
+                  <span data-level-progress-label>CHECKPOINTS 0 / 5</span>
+                  <progress data-level-progress value="0" max="5">
+                    0 of 5 checkpoints
+                  </progress>
+                </div>
+                <p class="level-score">
+                  SCORE <strong data-level-score>0000</strong><span>PTS</span>
+                </p>
               </div>
               <p
                 class="interaction-status"
@@ -181,8 +186,8 @@
                   id="debugging-progress"
                   data-debugging-progress
                   value="0"
-                  max="3"
-                >0 of 3 checkpoints saved</progress>
+                  max="5"
+                >0 of 5 checkpoints saved</progress>
                 <p class="debugging-hint">
                   Read each line and select the condition that prevents the robot
                   from working.
@@ -222,21 +227,61 @@
               hidden
             >
               <p class="eyebrow">LEVEL 01 <span>//</span> MISSION COMPLETE</p>
+              <span class="completion-emblem" aria-hidden="true">CLEAR</span>
               <h3 id="level-complete-title" tabindex="-1">LEVEL 1 COMPLETE</h3>
               <p class="level-intro-copy">
-                DebugBot is back online. You found all three logic errors and
+                DebugBot is back online. You found all five logic errors and
                 restored the laboratory.
               </p>
               <p class="level-complete-progress" data-level-complete-progress>
-                3 / 3 CHECKPOINTS SECURED
+                5 / 5 CHECKPOINTS SECURED
               </p>
+              <p class="level-complete-score" data-level-complete-score>
+                500 POINTS
+              </p>
+              <button
+                class="menu-button menu-button-primary level-continue-button"
+                data-level-action="continue"
+                type="button"
+              >
+                <span class="button-index" aria-hidden="true">01</span>
+                <span>CONTINUE</span>
+                <span class="button-arrow" aria-hidden="true">›</span>
+              </button>
               <button
                 class="menu-button menu-button-primary level-replay-button"
                 data-level-action="replay"
                 type="button"
               >
-                <span class="button-index" aria-hidden="true">01</span>
+                <span class="button-index" aria-hidden="true">02</span>
                 <span>REPLAY LEVEL 1</span>
+                <span class="button-arrow" aria-hidden="true">›</span>
+              </button>
+            </section>
+            <section
+              class="level-next"
+              data-level-next
+              aria-labelledby="level-next-title"
+              hidden
+            >
+              <p class="eyebrow">NEXT DESTINATION <span>//</span> LEVEL 02</p>
+              <h3 id="level-next-title" tabindex="-1">DATA STREAM</h3>
+              <div class="ready-card">
+                <span class="core-status-light" aria-hidden="true"></span>
+                <span>LEVEL 02</span>
+                <b>COMING SOON</b>
+              </div>
+              <p class="level-intro-copy">
+                Level 1 is complete. The next laboratory is still being
+                prepared.
+              </p>
+              <button
+                class="menu-button menu-button-primary level-next-back"
+                data-level-action="return-to-complete"
+                type="button"
+              >
+                <span class="button-index" aria-hidden="true">←</span>
+                <span>BACK TO LEVEL 1 RESULTS</span>
                 <span class="button-arrow" aria-hidden="true">›</span>
               </button>
             </section>

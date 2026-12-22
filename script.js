@@ -2,8 +2,10 @@ import {
   advanceDebugging,
   chooseDebugLine,
   closeDebugging,
+  continueLevel,
   createGame,
   replayDebugging,
+  returnToLevelComplete,
   startLevel,
   updateGame,
 } from "./src/game.js";
@@ -26,6 +28,8 @@ export function startGame() {
     onReplay: () => replayDebugging(game),
     onClose: () => closeDebugging(game),
     onStartLevel: () => startLevel(game),
+    onContinue: () => continueLevel(game),
+    onReturnToCompletion: () => returnToLevelComplete(game),
   });
   renderer.render(game);
   const loop = new GameLoop(

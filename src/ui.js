@@ -18,6 +18,8 @@ export class GameUI {
       onReplay = () => {},
       onClose = () => {},
       onStartLevel = () => {},
+      onContinue = () => {},
+      onReturnToCompletion = () => {},
     } = {},
   ) {
     if (!root) {
@@ -32,12 +34,24 @@ export class GameUI {
     this.levelGameplay = root.querySelector("[data-level-gameplay]");
     this.levelCompletePanel = root.querySelector("[data-level-complete]");
     this.levelCompleteTitle = root.querySelector("#level-complete-title");
+    this.levelNextPanel = root.querySelector("[data-level-next]");
+    this.levelNextTitle = root.querySelector("#level-next-title");
     this.levelStartButton = root.querySelector('[data-level-action="start"]');
     this.levelReplayButton = root.querySelector('[data-level-action="replay"]');
+    this.levelContinueButton = root.querySelector(
+      '[data-level-action="continue"]',
+    );
+    this.levelReturnButton = root.querySelector(
+      '[data-level-action="return-to-complete"]',
+    );
     this.levelProgress = root.querySelector("[data-level-progress]");
     this.levelProgressLabel = root.querySelector("[data-level-progress-label]");
+    this.levelScore = root.querySelector("[data-level-score]");
     this.levelCompleteProgress = root.querySelector(
       "[data-level-complete-progress]",
+    );
+    this.levelCompleteScore = root.querySelector(
+      "[data-level-complete-score]",
     );
     this.debuggingPanel = root.querySelector("[data-debugging-panel]");
     this.debuggingTitle = root.querySelector("[data-debugging-title]");
@@ -53,9 +67,12 @@ export class GameUI {
     this.onReplay = onReplay;
     this.onClose = onClose;
     this.onStartLevel = onStartLevel;
+    this.onContinue = onContinue;
+    this.onReturnToCompletion = onReturnToCompletion;
     this.renderedChallengeId = null;
     this.renderedLevelStarted = false;
     this.renderedLevelComplete = false;
+    this.renderedNextLevelPreview = false;
     this.renderedFeedbackType = null;
     this.handleClick = this.handleClick.bind(this);
     root.addEventListener("click", this.handleClick);
@@ -69,11 +86,17 @@ export class GameUI {
       !this.levelGameplay ||
       !this.levelCompletePanel ||
       !this.levelCompleteTitle ||
+      !this.levelNextPanel ||
+      !this.levelNextTitle ||
       !this.levelStartButton ||
       !this.levelReplayButton ||
+      !this.levelContinueButton ||
+      !this.levelReturnButton ||
       !this.levelProgress ||
       !this.levelProgressLabel ||
+      !this.levelScore ||
       !this.levelCompleteProgress ||
+      !this.levelCompleteScore ||
       !this.debuggingPanel ||
       !this.debuggingTitle ||
       !this.debuggingDiagnosis ||
@@ -100,6 +123,14 @@ export class GameUI {
     }
     if (levelAction === this.levelReplayButton) {
       this.onReplay();
+      return;
+    }
+    if (levelAction === this.levelContinueButton) {
+      this.onContinue();
+      return;
+    }
+    if (levelAction === this.levelReturnButton) {
+      this.onReturnToCompletion();
       return;
     }
 
@@ -180,7 +211,7 @@ export class GameUI {
     const feedbackType = feedback?.type ?? null;
     this.debuggingFeedback.textContent =
       feedbackType === "correct"
-        ? `CHECKPOINT ${solvedCount} SAVED — ${feedback.message}`
+        ? `CHECKPOINT ${solvedCount} SAVED · +${feedback.pointsEarned} POINTS — ${feedback.message}`
         : (feedback?.message ?? "");
     this.debuggingFeedback.dataset.feedbackType = feedbackType ?? "";
     this.debuggingCorrection.hidden = feedbackType !== "correct";
@@ -207,11 +238,18 @@ export class GameUI {
       game.levelComplete && !this.renderedLevelComplete;
     const isReplayingLevel =
       this.renderedLevelComplete && !game.levelComplete && game.levelStarted;
+    const isOpeningNextLevel =
+      game.nextLevelPreview && !this.renderedNextLevelPreview;
+    const isReturningToCompletion =
+      this.renderedNextLevelPreview && !game.nextLevelPreview;
     this.levelIntro.hidden = game.levelStarted || game.levelComplete;
     this.levelGameplay.hidden = !game.levelStarted || game.levelComplete;
-    this.levelCompletePanel.hidden = !game.levelComplete;
+    this.levelCompletePanel.hidden =
+      !game.levelComplete || game.nextLevelPreview;
+    this.levelNextPanel.hidden = !game.nextLevelPreview;
     this.renderedLevelStarted = game.levelStarted;
     this.renderedLevelComplete = game.levelComplete;
+    this.renderedNextLevelPreview = game.nextLevelPreview;
 
     const levelNumber = `LEVEL ${String(
       game.currentLevelIndex + 1,
@@ -230,8 +268,10 @@ export class GameUI {
     this.levelProgress.max = challengeCount;
     this.levelProgressLabel.textContent =
       `CHECKPOINTS ${solvedCount} / ${challengeCount}`;
+    this.levelScore.textContent = String(game.score).padStart(4, "0");
     this.levelCompleteProgress.textContent =
       `${solvedCount} / ${challengeCount} CHECKPOINTS SECURED`;
+    this.levelCompleteScore.textContent = `${game.score} POINTS`;
 
     const activeInputs = Object.entries(game.inputState)
       .filter(([, isPressed]) => isPressed)
@@ -279,6 +319,10 @@ export class GameUI {
       this.interactionStatus.textContent = interactionStatus;
     }
     if (isCompletingLevel) {
+      this.levelCompleteTitle.focus();
+    } else if (isOpeningNextLevel) {
+      this.levelNextTitle.focus();
+    } else if (isReturningToCompletion) {
       this.levelCompleteTitle.focus();
     } else if (isStartingLevel || isReplayingLevel) {
       this.interactionStatus.focus();

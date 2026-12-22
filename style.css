@@ -480,6 +480,11 @@ kbd {
   width: 100%;
 }
 
+.level-intro,
+.level-gameplay {
+  animation: level-arrive 360ms ease-out both;
+}
+
 .level-intro[hidden],
 .level-gameplay[hidden],
 .level-complete[hidden] {
@@ -535,6 +540,40 @@ kbd {
   margin: 18px auto 0;
 }
 
+.level-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.level-metrics .level-progress {
+  min-width: 0;
+  margin: 0;
+}
+
+.level-score {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0;
+  color: #91a2ab;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.level-score strong {
+  color: var(--cyan);
+  font-size: 12px;
+}
+
+.level-score span {
+  color: #6f8993;
+}
+
 .level-status {
   display: flex;
   justify-content: center;
@@ -568,10 +607,32 @@ kbd {
 }
 
 .level-complete {
+  position: relative;
+  overflow: hidden;
   padding: 22px 18px;
   border: 1px solid rgb(77 244 220 / 30%);
   background: rgb(5 15 22 / 92%);
   text-align: center;
+  animation: completion-arrive 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.level-complete::before {
+  position: absolute;
+  top: -105px;
+  left: 50%;
+  width: 240px;
+  height: 240px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(77 244 220 / 19%), transparent 68%);
+  content: "";
+  animation: completion-glow 2.8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.level-complete > * {
+  position: relative;
+  z-index: 1;
 }
 
 .level-complete .eyebrow {
@@ -590,6 +651,65 @@ kbd {
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.11em;
+}
+
+.completion-emblem {
+  display: grid;
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 14px;
+  place-items: center;
+  border: 1px solid rgb(77 244 220 / 64%);
+  border-radius: 50%;
+  color: var(--cyan);
+  font: 500 9px/1 var(--mono);
+  letter-spacing: 0.12em;
+  box-shadow: 0 0 28px rgb(77 244 220 / 20%);
+  animation: completion-emblem 1.8s ease-in-out infinite alternate;
+}
+
+.level-complete-score {
+  margin: 0 0 14px;
+  color: #e7f2f5;
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 20px rgb(77 244 220 / 20%);
+}
+
+.level-continue-button,
+.level-next-back {
+  width: min(100%, 340px);
+  margin: 10px auto 0;
+}
+
+.level-next[hidden] {
+  display: none;
+}
+
+.level-next {
+  width: 100%;
+  padding: 24px 18px;
+  border: 1px solid rgb(77 244 220 / 25%);
+  background: rgb(5 15 22 / 92%);
+  animation: level-arrive 360ms ease-out both;
+}
+
+.level-next h3 {
+  margin: 0;
+  color: #e7f2f5;
+  font-size: clamp(24px, 5vw, 36px);
+  letter-spacing: -0.04em;
+}
+
+.level-next h3:focus {
+  outline: 1px solid rgb(77 244 220 / 42%);
+  outline-offset: 6px;
+}
+
+.level-next .ready-card {
+  margin: 18px 0;
 }
 
 .coming-soon {
@@ -680,6 +800,18 @@ kbd {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.debugging-lines li {
+  animation: challenge-line-enter 260ms ease-out both;
+}
+
+.debugging-lines li:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.debugging-lines li:nth-child(3) {
+  animation-delay: 90ms;
 }
 
 .debugging-lines button {
@@ -805,6 +937,64 @@ kbd {
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+
+  @keyframes level-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes challenge-line-enter {
+    from {
+      opacity: 0;
+      transform: translateX(-5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes completion-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes completion-glow {
+    from {
+      opacity: 0.4;
+    }
+
+    to {
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes completion-emblem {
+    from {
+      transform: scale(0.96);
+      box-shadow: 0 0 16px rgb(77 244 220 / 14%);
+    }
+
+    to {
+      transform: scale(1.04);
+      box-shadow: 0 0 32px rgb(77 244 220 / 36%);
+    }
   }
 
   to {

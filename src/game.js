@@ -3,6 +3,8 @@ import { DEBUG_CHALLENGES } from "./debug-challenges.js";
 import { getLevel, LEVELS } from "./levels.js";
 import { createPlayer, updatePlayer } from "./player.js";
 
+const POINTS_PER_CHALLENGE = 100;
+
 function createDebuggingState() {
   return {
     active: false,
@@ -32,6 +34,8 @@ export function createGame() {
     checkpointMessage: null,
     levelStarted: false,
     levelComplete: false,
+    nextLevelPreview: false,
+    score: 0,
     debugging: createDebuggingState(),
     level,
     levelCount: LEVELS.length,
@@ -108,17 +112,18 @@ export function chooseDebugLine(game, lineId) {
   if (lineId === challenge.faultyLineId) {
     if (!debugging.solvedChallengeIds.includes(challenge.id)) {
       debugging.solvedChallengeIds.push(challenge.id);
+      game.score += POINTS_PER_CHALLENGE;
     }
     debugging.feedback = {
       type: "correct",
       message: challenge.explanation,
       correction: challenge.correction,
+      pointsEarned: POINTS_PER_CHALLENGE,
     };
   } else {
     debugging.feedback = {
       type: "incorrect",
-      message:
-        "Not quite. Check when this condition lets the robot act, then try again.",
+      message: `Not quite. Hint: ${challenge.hint}`,
       correction: "",
     };
   }
@@ -153,11 +158,23 @@ export function replayDebugging(game) {
     game.debugging = createDebuggingState();
     game.player = createPlayer(game.level.spawn);
     game.levelComplete = false;
+    game.nextLevelPreview = false;
+    game.score = 0;
     game.levelStarted = true;
     game.checkpointMessage = null;
     game.checkpointMessageExpiresAt = 0;
     game.interactionFeedback = null;
   }
+}
+
+export function continueLevel(game) {
+  if (game.levelComplete) {
+    game.nextLevelPreview = true;
+  }
+}
+
+export function returnToLevelComplete(game) {
+  game.nextLevelPreview = false;
 }
 
 export function closeDebugging(game) {
