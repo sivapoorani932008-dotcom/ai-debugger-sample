@@ -50,6 +50,8 @@ export function createGame() {
     environmentFeedbackExpiresAt: 0,
     debugEnergy: STARTING_DEBUG_ENERGY,
     resourceFailure: false,
+    level2Complete: false,
+    level3Unlocked: false,
     score: 0,
     solvedSwitchIds: [],
     rewardedSwitchChallengeIds: [],
@@ -100,6 +102,7 @@ export function updateGame(game, inputState, deltaSeconds) {
   }
   const canMovePlayer =
     !game.resourceFailure &&
+    !game.level2Complete &&
     (game.environmentPreview || (game.levelStarted && !game.levelComplete));
   if (!canMovePlayer || game.debugging.active) {
     game.player.velocityX = 0;
@@ -168,12 +171,36 @@ function interactWithEnvironment(game, object) {
         : "SECURITY SWITCH OFF — DATA VAULT LOCKED";
     }
   } else if (object.kind === "locked-door") {
-    game.environmentFeedback = object.unlocked
-      ? "DATA VAULT ACCESS GRANTED"
-      : "DATA VAULT LOCKED — ACTIVATE THE SECURITY SWITCH";
+    if (object.unlocked && game.solvedSwitchIds.length >= ENVIRONMENT_SWITCH_CHALLENGES.length) {
+      game.level2Complete = true;
+      game.level3Unlocked = true;
+      game.debugging.active = false;
+      game.environmentFeedback = "LEVEL 2 COMPLETE — LEVEL 3 UNLOCKED";
+    } else if (object.unlocked) {
+      game.environmentFeedback =
+        "SYNC THE DATA NODE BEFORE ENTERING THE DATA VAULT";
+    } else {
+      game.environmentFeedback =
+        "DATA VAULT LOCKED — ACTIVATE THE SECURITY SWITCH";
+    }
   } else if (object.kind === "data-node") {
+    if (object.requiresActiveSwitchId) {
+      const requiredSwitch = game.level.objects.find(
+        (candidate) => candidate.id === object.requiresActiveSwitchId,
+      );
+      if (requiredSwitch && !requiredSwitch.active) {
+        game.environmentFeedback =
+          `${requiredSwitch.label} MUST BE ONLINE FIRST`;
+        game.environmentFeedbackExpiresAt = game.elapsedSeconds + 2;
+        return;
+      }
+    }
+    if (!object.repaired) {
+      startEnvironmentSwitchDebugging(game, object);
+      return;
+    }
     game.environmentFeedback =
-      "SWITCH DIAGNOSTICS ONLINE — MAINFRAME PUZZLES COMING SOON";
+      "DATA NODE SYNCED — ENTER THE DATA VAULT DOOR TO COMPLETE LEVEL 2";
   } else {
     game.environmentFeedback = `${object.label} INSPECTED`;
   }
@@ -338,9 +365,16 @@ export function advanceDebugging(game) {
 
     environmentSwitch.repaired = true;
     setEnvironmentSwitchActive(game, environmentSwitch, true);
-    game.environmentFeedback = environmentSwitch.controlsPlatforms
-      ? "RELAY REPAIRED — ELECTRONIC PLATFORMS ONLINE"
-      : "SECURITY LOGIC REPAIRED — DATA VAULT UNLOCKED";
+    if (environmentSwitch.controlsPlatforms) {
+      game.environmentFeedback =
+        "RELAY REPAIRED — ELECTRONIC PLATFORMS ONLINE";
+    } else if (environmentSwitch.controlsDoorId) {
+      game.environmentFeedback =
+        "SECURITY LOGIC REPAIRED — DATA VAULT UNLOCKED";
+    } else {
+      game.environmentFeedback =
+        "DATA NODE SYNCED — ENTER THE DATA VAULT DOOR TO COMPLETE LEVEL 2";
+    }
     game.environmentFeedbackExpiresAt = game.elapsedSeconds + 3;
     debugging.active = false;
     debugging.context = "level1";
@@ -377,6 +411,7 @@ export function replayDebugging(game) {
     game.environmentFeedbackExpiresAt = 0;
     game.debugEnergy = STARTING_DEBUG_ENERGY;
     game.resourceFailure = false;
+    game.level2Complete = false;
     game.solvedSwitchIds = [];
     game.rewardedSwitchChallengeIds = [];
     game.score = 0;
@@ -397,6 +432,7 @@ export function continueLevel(game) {
     game.solvedSwitchIds = [];
     game.debugEnergy = STARTING_DEBUG_ENERGY;
     game.resourceFailure = false;
+    game.level2Complete = false;
     game.environmentFeedback = null;
     game.environmentFeedbackExpiresAt = 0;
     game.nearbyInteractiveObject = null;
@@ -404,7 +440,7 @@ export function continueLevel(game) {
 }
 
 export function retryLevel2(game) {
-  if (!game.resourceFailure) {
+  if (!game.resourceFailure && !game.level2Complete) {
     return;
   }
 
@@ -414,8 +450,10 @@ export function retryLevel2(game) {
   game.level = createLevelInstance(1);
   game.player = createPlayer(game.level.spawn);
   game.solvedSwitchIds = [];
+  game.rewardedSwitchChallengeIds = [];
   game.debugEnergy = STARTING_DEBUG_ENERGY;
   game.resourceFailure = false;
+  game.level2Complete = false;
   game.debugging.active = false;
   game.debugging.context = "level1";
   game.debugging.environmentChallengeId = null;
@@ -425,6 +463,29 @@ export function retryLevel2(game) {
   game.environmentFeedbackExpiresAt = 0;
   game.nearbyInteractiveObject = null;
   game.interactionFeedback = null;
+}
+
+export function continueToLevel3(game) {
+  if (!game.level3Unlocked) {
+    return;
+  }
+
+  game.level2Complete = false;
+  game.resourceFailure = false;
+  game.nextLevelPreview = false;
+  game.environmentPreview = false;
+  game.currentLevelIndex = 2;
+  game.level = createLevelInstance(2);
+  game.player = createPlayer(game.level.spawn);
+  game.debugging = createDebuggingState();
+  game.levelComplete = false;
+  game.levelStarted = true;
+  game.environmentFeedback = null;
+  game.environmentFeedbackExpiresAt = 0;
+  game.nearbyInteractiveObject = null;
+  game.interactionFeedback = null;
+  game.checkpointMessage = "LEVEL 3 UNLOCKED — CORE SYSTEM ONLINE";
+  game.checkpointMessageExpiresAt = game.elapsedSeconds + 4;
 }
 
 export function returnToLevelComplete(game) {

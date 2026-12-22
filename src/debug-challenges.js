@@ -165,4 +165,35 @@ export const ENVIRONMENT_SWITCH_CHALLENGES = Object.freeze([
       }),
     ]),
   }),
+  Object.freeze({
+    id: "data-node-sync-logic",
+    switchId: "data-node",
+    title: "DATA NODE OUT OF SYNC",
+    diagnosis:
+      "The data node must only sync when platforms are powered AND security has passed.",
+    faultyLineId: "sync-with-or-condition",
+    hint: "Both conditions must be true at the same time — check the logical operator.",
+    correction:
+      "if (platformsPowered && securityPassed) { syncDataVault(); }",
+    explanation:
+      "Using || allowed the data node to sync even when only one condition was true.",
+    lines: Object.freeze([
+      Object.freeze({
+        id: "sync-check-voltage",
+        code: "if (gridVoltage >= minVoltage) { relayStable = true; }",
+      }),
+      Object.freeze({
+        id: "sync-with-or-condition",
+        code: "if (platformsPowered || securityPassed) { syncDataVault(); }",
+      }),
+      Object.freeze({
+        id: "sync-log-complete",
+        code: "if (vaultSynced) { unlockExitGate(); }",
+      }),
+      Object.freeze({
+        id: "sync-guard-energy",
+        code: "if (debugEnergy > 0) { keepSessionOpen(); }",
+      }),
+    ]),
+  }),
 ]);
