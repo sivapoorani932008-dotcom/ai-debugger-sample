@@ -4,6 +4,7 @@ import {
   closeDebugging,
   createGame,
   replayDebugging,
+  startLevel,
   updateGame,
 } from "./src/game.js";
 import { GameLoop } from "./src/game-loop.js";
@@ -24,6 +25,7 @@ export function startGame() {
     onAdvance: () => advanceDebugging(game),
     onReplay: () => replayDebugging(game),
     onClose: () => closeDebugging(game),
+    onStartLevel: () => startLevel(game),
   });
   renderer.render(game);
   const loop = new GameLoop(

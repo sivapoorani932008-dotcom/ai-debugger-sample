@@ -10,7 +10,6 @@ function createDebuggingState() {
     solvedChallengeIds: [],
     selectedLineId: null,
     feedback: null,
-    complete: false,
   };
 }
 
@@ -30,6 +29,9 @@ export function createGame() {
     },
     nearbyInteractiveObject: null,
     interactionFeedback: null,
+    checkpointMessage: null,
+    levelStarted: false,
+    levelComplete: false,
     debugging: createDebuggingState(),
     level,
     levelCount: LEVELS.length,
@@ -41,20 +43,31 @@ export function updateGame(game, inputState, deltaSeconds) {
   const interactPressed = inputState.interact && !game.inputState.interact;
   game.elapsedSeconds += Math.max(0, deltaSeconds);
   game.inputState = { ...inputState };
-  if (game.debugging.active) {
+  if (
+    game.checkpointMessage &&
+    game.elapsedSeconds >= game.checkpointMessageExpiresAt
+  ) {
+    game.checkpointMessage = null;
+  }
+  if (!game.levelStarted || game.levelComplete || game.debugging.active) {
     game.player.velocityX = 0;
   } else {
     updatePlayer(game.player, game.inputState, deltaSeconds, game.level);
   }
-  game.nearbyInteractiveObject = findNearbyInteractiveObject(
-    game.player,
-    game.level.objects,
-  );
+  game.nearbyInteractiveObject =
+    game.levelStarted && !game.levelComplete
+      ? findNearbyInteractiveObject(game.player, game.level.objects)
+      : null;
 
-  if (interactPressed && game.nearbyInteractiveObject) {
+  if (
+    interactPressed &&
+    !game.debugging.active &&
+    game.nearbyInteractiveObject
+  ) {
     game.debugging.active = true;
+    game.checkpointMessage = null;
     game.interactionFeedback = {
-      message: `DEBUG SESSION STARTED: ${game.nearbyInteractiveObject.label}`,
+      message: `DEBUG SESSION OPENED: ${game.nearbyInteractiveObject.label}`,
       expiresAt: game.elapsedSeconds + 2,
     };
   } else if (
@@ -65,11 +78,21 @@ export function updateGame(game, inputState, deltaSeconds) {
   }
 }
 
+export function startLevel(game) {
+  if (game.levelStarted) {
+    return;
+  }
+
+  game.levelStarted = true;
+  game.player = createPlayer(game.level.spawn);
+  game.checkpointMessage = null;
+}
+
 export function chooseDebugLine(game, lineId) {
   const debugging = game.debugging;
   if (
     !debugging.active ||
-    debugging.complete ||
+    game.levelComplete ||
     debugging.feedback?.type === "correct"
   ) {
     return;
@@ -103,30 +126,46 @@ export function chooseDebugLine(game, lineId) {
 
 export function advanceDebugging(game) {
   const debugging = game.debugging;
-  if (!debugging.active || debugging.feedback?.type !== "correct") {
+  if (
+    !debugging.active ||
+    debugging.feedback?.type !== "correct" ||
+    game.levelComplete
+  ) {
     return;
   }
 
   if (debugging.challengeIndex === DEBUG_CHALLENGES.length - 1) {
-    debugging.complete = true;
-    debugging.feedback = null;
-    debugging.selectedLineId = null;
+    debugging.active = false;
+    game.levelComplete = true;
     return;
   }
 
   debugging.challengeIndex += 1;
   debugging.selectedLineId = null;
   debugging.feedback = null;
+  debugging.active = false;
+  game.checkpointMessage = `CHECKPOINT ${debugging.solvedChallengeIds.length} OF ${DEBUG_CHALLENGES.length} SAVED`;
+  game.checkpointMessageExpiresAt = game.elapsedSeconds + 4;
 }
 
 export function replayDebugging(game) {
-  if (game.debugging.active && game.debugging.complete) {
+  if (game.levelComplete) {
     game.debugging = createDebuggingState();
-    game.debugging.active = true;
+    game.player = createPlayer(game.level.spawn);
+    game.levelComplete = false;
+    game.levelStarted = true;
+    game.checkpointMessage = null;
+    game.checkpointMessageExpiresAt = 0;
+    game.interactionFeedback = null;
   }
 }
 
 export function closeDebugging(game) {
   game.debugging.active = false;
   game.player.velocityX = 0;
+  if (game.debugging.feedback?.type === "correct") {
+    game.checkpointMessage =
+      `CHECKPOINT ${game.debugging.solvedChallengeIds.length} OF ${DEBUG_CHALLENGES.length} SAVED`;
+    game.checkpointMessageExpiresAt = game.elapsedSeconds + 4;
+  }
 }

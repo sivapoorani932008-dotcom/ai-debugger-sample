@@ -17,6 +17,7 @@ export class GameUI {
       onAdvance = () => {},
       onReplay = () => {},
       onClose = () => {},
+      onStartLevel = () => {},
     } = {},
   ) {
     if (!root) {
@@ -27,6 +28,17 @@ export class GameUI {
     this.levelName = root.querySelector("[data-level-name]");
     this.inputStatus = root.querySelector("[data-input-status]");
     this.interactionStatus = root.querySelector("[data-interaction-status]");
+    this.levelIntro = root.querySelector("[data-level-intro]");
+    this.levelGameplay = root.querySelector("[data-level-gameplay]");
+    this.levelCompletePanel = root.querySelector("[data-level-complete]");
+    this.levelCompleteTitle = root.querySelector("#level-complete-title");
+    this.levelStartButton = root.querySelector('[data-level-action="start"]');
+    this.levelReplayButton = root.querySelector('[data-level-action="replay"]');
+    this.levelProgress = root.querySelector("[data-level-progress]");
+    this.levelProgressLabel = root.querySelector("[data-level-progress-label]");
+    this.levelCompleteProgress = root.querySelector(
+      "[data-level-complete-progress]",
+    );
     this.debuggingPanel = root.querySelector("[data-debugging-panel]");
     this.debuggingTitle = root.querySelector("[data-debugging-title]");
     this.debuggingDiagnosis = root.querySelector("[data-debugging-diagnosis]");
@@ -40,7 +52,11 @@ export class GameUI {
     this.onAdvance = onAdvance;
     this.onReplay = onReplay;
     this.onClose = onClose;
+    this.onStartLevel = onStartLevel;
     this.renderedChallengeId = null;
+    this.renderedLevelStarted = false;
+    this.renderedLevelComplete = false;
+    this.renderedFeedbackType = null;
     this.handleClick = this.handleClick.bind(this);
     root.addEventListener("click", this.handleClick);
 
@@ -49,6 +65,15 @@ export class GameUI {
       !this.levelName ||
       !this.inputStatus ||
       !this.interactionStatus ||
+      !this.levelIntro ||
+      !this.levelGameplay ||
+      !this.levelCompletePanel ||
+      !this.levelCompleteTitle ||
+      !this.levelStartButton ||
+      !this.levelReplayButton ||
+      !this.levelProgress ||
+      !this.levelProgressLabel ||
+      !this.levelCompleteProgress ||
       !this.debuggingPanel ||
       !this.debuggingTitle ||
       !this.debuggingDiagnosis ||
@@ -65,6 +90,16 @@ export class GameUI {
 
   handleClick(event) {
     if (!(event.target instanceof Element)) {
+      return;
+    }
+
+    const levelAction = event.target.closest("[data-level-action]");
+    if (levelAction === this.levelStartButton) {
+      this.onStartLevel();
+      return;
+    }
+    if (levelAction === this.levelReplayButton) {
+      this.onReplay();
       return;
     }
 
@@ -97,29 +132,6 @@ export class GameUI {
     if (!debugging.active) {
       if (panelHadFocus) {
         this.interactionStatus.focus();
-      }
-      return;
-    }
-
-    const solvedCount = debugging.solvedChallengeIds.length;
-    const challengeCount = DEBUG_CHALLENGES.length;
-    this.debuggingProgress.value = solvedCount;
-    this.debuggingProgress.max = challengeCount;
-    this.debuggingProgress.textContent = `${solvedCount} of ${challengeCount} malfunctions fixed`;
-
-    if (debugging.complete) {
-      this.debuggingTitle.textContent = "DEBUG SIMULATION COMPLETE";
-      this.debuggingDiagnosis.textContent =
-        "All three robot malfunctions are fixed. Great debugging!";
-      this.debuggingFeedback.textContent = "ALL SYSTEMS OPERATIONAL";
-      this.debuggingFeedback.dataset.feedbackType = "correct";
-      this.debuggingCorrection.hidden = true;
-      this.debuggingAction.hidden = false;
-      this.debuggingAction.dataset.action = "replay";
-      this.debuggingAction.textContent = "REPLAY DEBUG SIMULATION";
-      if (this.renderedChallengeId !== "complete") {
-        this.debuggingLines.replaceChildren();
-        this.renderedChallengeId = "complete";
       }
       return;
     }
@@ -164,19 +176,43 @@ export class GameUI {
     }
 
     const feedback = debugging.feedback;
-    this.debuggingFeedback.textContent = feedback?.message ?? "";
-    this.debuggingFeedback.dataset.feedbackType = feedback?.type ?? "";
-    this.debuggingCorrection.hidden = feedback?.type !== "correct";
+    const solvedCount = debugging.solvedChallengeIds.length;
+    const feedbackType = feedback?.type ?? null;
+    this.debuggingFeedback.textContent =
+      feedbackType === "correct"
+        ? `CHECKPOINT ${solvedCount} SAVED — ${feedback.message}`
+        : (feedback?.message ?? "");
+    this.debuggingFeedback.dataset.feedbackType = feedbackType ?? "";
+    this.debuggingCorrection.hidden = feedbackType !== "correct";
     this.debuggingCorrection.textContent = feedback?.correction ?? "";
-    this.debuggingAction.hidden = feedback?.type !== "correct";
+    this.debuggingAction.hidden = feedbackType !== "correct";
     this.debuggingAction.dataset.action = "advance";
     this.debuggingAction.textContent =
-      debugging.challengeIndex === challengeCount - 1
-        ? "FINISH DEBUGGING"
-        : "NEXT MALFUNCTION";
+      debugging.challengeIndex === DEBUG_CHALLENGES.length - 1
+        ? "COMPLETE LEVEL 1"
+        : "RETURN TO LAB";
+    if (
+      feedbackType === "correct" &&
+      (this.renderedFeedbackType !== "correct" || wasHidden)
+    ) {
+      this.debuggingAction.focus();
+    }
+    this.renderedFeedbackType = feedbackType;
   }
 
   render(game) {
+    const isStartingLevel =
+      game.levelStarted && !this.renderedLevelStarted && !game.levelComplete;
+    const isCompletingLevel =
+      game.levelComplete && !this.renderedLevelComplete;
+    const isReplayingLevel =
+      this.renderedLevelComplete && !game.levelComplete && game.levelStarted;
+    this.levelIntro.hidden = game.levelStarted || game.levelComplete;
+    this.levelGameplay.hidden = !game.levelStarted || game.levelComplete;
+    this.levelCompletePanel.hidden = !game.levelComplete;
+    this.renderedLevelStarted = game.levelStarted;
+    this.renderedLevelComplete = game.levelComplete;
+
     const levelNumber = `LEVEL ${String(
       game.currentLevelIndex + 1,
     ).padStart(2, "0")} / ${String(game.levelCount).padStart(2, "0")}`;
@@ -187,6 +223,15 @@ export class GameUI {
     if (this.levelName.textContent !== game.level.name) {
       this.levelName.textContent = game.level.name;
     }
+
+    const challengeCount = DEBUG_CHALLENGES.length;
+    const solvedCount = game.debugging.solvedChallengeIds.length;
+    this.levelProgress.value = solvedCount;
+    this.levelProgress.max = challengeCount;
+    this.levelProgressLabel.textContent =
+      `CHECKPOINTS ${solvedCount} / ${challengeCount}`;
+    this.levelCompleteProgress.textContent =
+      `${solvedCount} / ${challengeCount} CHECKPOINTS SECURED`;
 
     const activeInputs = Object.entries(game.inputState)
       .filter(([, isPressed]) => isPressed)
@@ -203,22 +248,40 @@ export class GameUI {
 
     const feedback = game.interactionFeedback;
     let interactionStatus;
-    if (game.debugging.active) {
+    if (game.levelComplete) {
+      interactionStatus = "LEVEL 1 COMPLETE — ALL CHECKPOINTS SECURED";
+    } else if (!game.levelStarted) {
+      interactionStatus = "";
+    } else if (game.debugging.active) {
       interactionStatus = "DEBUG SESSION ACTIVE";
-    } else if (game.debugging.complete) {
-      interactionStatus = "ALL MALFUNCTIONS DEBUGGED";
+    } else if (game.checkpointMessage) {
+      interactionStatus = game.checkpointMessage;
     } else if (feedback && game.elapsedSeconds < feedback.expiresAt) {
       interactionStatus = feedback.message;
     } else if (game.nearbyInteractiveObject) {
-      interactionStatus = `PRESS E TO DEBUG: ${game.nearbyInteractiveObject.label}`;
+      if (game.debugging.feedback?.type === "correct") {
+        interactionStatus = "PRESS E TO CONTINUE FROM THE SAVED CHECKPOINT";
+      } else {
+        const progress =
+          game.debugging.solvedChallengeIds.length > 0
+            ? ` (${game.debugging.challengeIndex + 1}/${challengeCount})`
+            : "";
+        interactionStatus =
+          `PRESS E TO DEBUG: ${game.nearbyInteractiveObject.label}${progress}`;
+      }
     } else {
       interactionStatus =
         game.player.collisionTimer > 0
           ? game.player.collisionFeedback
-          : "EXPLORE THE LAB";
+          : "MOVE TO THE DEBUG TERMINAL WITH ARROW KEYS OR A / D";
     }
     if (this.interactionStatus.textContent.trim() !== interactionStatus) {
       this.interactionStatus.textContent = interactionStatus;
+    }
+    if (isCompletingLevel) {
+      this.levelCompleteTitle.focus();
+    } else if (isStartingLevel || isReplayingLevel) {
+      this.interactionStatus.focus();
     }
   }
 

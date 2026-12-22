@@ -1,6 +1,6 @@
 # AI Debugger
 
-AI Debugger is a 2D browser game project for **Project G0462**. Explore a cyber-themed Canvas laboratory as DebugBot, inspect simple robot logic at terminals, and find the faulty condition in three beginner-friendly malfunction scenarios. Reusable modules handle rendering, player movement, collisions, debugging challenges, keyboard input, levels, and UI.
+AI Debugger is a 2D browser game project for **Project G0462**. Play Level 1 as DebugBot in a cyber-themed Canvas laboratory: learn the controls, inspect simple robot logic at a terminal, and find the faulty condition in three beginner-friendly malfunction scenarios. Each solved puzzle saves a checkpoint, and all three lead to a Level 1 completion screen.
 
 ## Project structure
 
@@ -29,12 +29,12 @@ AI Debugger is a 2D browser game project for **Project G0462**. Explore a cyber-
 
 - Move left/right with the arrow keys or **A/D**.
 - Jump with **Up**, **W**, or **Space**.
-- Press **E** near a lab terminal to interact.
+- Press **E** near the debug terminal to inspect the next Level 1 puzzle.
 - DebugBot accelerates smoothly, jumps with gravity, collides with solid lab geometry, and is kept within level bounds.
 
 ## Debugging
 
-Press **E** near a terminal to start a debugging session. Read the malfunction description, inspect each logic line, and select the condition that causes the fault. Incorrect selections give a hint and can be retried; correct selections explain the fix and unlock the next scenario. The progress bar tracks the three malfunctions solved during the session.
+Choose **Play** to read the Level 1 briefing and start the level. Move DebugBot to the lab terminal and press **E** to inspect a malfunction. Compare each logic condition to the robot's problem and select the line that does not fit. Incorrect selections give a hint and can be retried; correct selections explain the fix and save a checkpoint. Return to the terminal for the next puzzle. Solving all three malfunctions completes Level 1.
 
 ## Run locally
 
