@@ -160,6 +160,7 @@ body::before {
   color: #637782;
   font-size: 9px;
   letter-spacing: 0.14em;
+  pointer-events: none;
 }
 
 .panel-label i {

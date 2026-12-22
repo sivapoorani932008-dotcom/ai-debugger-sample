@@ -23,8 +23,16 @@ export function startGame() {
   const canvas = document.querySelector("#game-canvas");
   const menuRoot = document.querySelector("[data-menu-root]");
   const uiRoot = document.querySelector('[data-menu-screen="play"]');
-  const game = createGame();
   const input = new KeyboardInput(window);
+  const menu = new MenuController(menuRoot, {
+    onPlay: () => {
+      input.start();
+    },
+    onLeavePlay: () => {
+      input.stop();
+    },
+  });
+  const game = createGame();
   const renderer = new CanvasRenderer(canvas);
   const ui = new GameUI(uiRoot, {
     onAnswer: (lineId) => chooseDebugLine(game, lineId),
@@ -48,15 +56,6 @@ export function startGame() {
     },
   );
   loop.start();
-
-  const menu = new MenuController(menuRoot, {
-    onPlay: () => {
-      input.start();
-    },
-    onLeavePlay: () => {
-      input.stop();
-    },
-  });
 
   return () => {
     menu.destroy();
