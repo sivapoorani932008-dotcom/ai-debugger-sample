@@ -1,4 +1,5 @@
 import { drawLabBackground } from "./lab-background.js";
+import { drawDebugBot } from "./debugbot.js";
 
 export class CanvasRenderer {
   constructor(canvas) {
@@ -47,6 +48,24 @@ export class CanvasRenderer {
       this.game?.elapsedSeconds ?? 0,
       this.game?.currentLevelIndex ?? 0,
     );
+    if (this.game?.player) {
+      const scaleX = width / 960;
+      const scaleY = height / 540;
+      const isPortrait = height > width;
+      const botScale = isPortrait
+        ? Math.min(1.6, scaleY / scaleX)
+        : 1;
+      const bot = isPortrait
+        ? { ...this.game.player, x: 180, y: 480 }
+        : this.game.player;
+
+      context.save();
+      context.scale(scaleX, scaleY);
+      context.translate(bot.x, bot.y);
+      context.scale(botScale, botScale);
+      drawDebugBot(context, { x: 0, y: 0 }, this.game.elapsedSeconds);
+      context.restore();
+    }
   }
 
   destroy() {

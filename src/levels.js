@@ -2,17 +2,17 @@ export const LEVELS = Object.freeze([
   Object.freeze({
     id: "level-1",
     name: "INITIALIZATION",
-    spawn: Object.freeze({ x: 480, y: 270 }),
+    spawn: Object.freeze({ x: 240, y: 414 }),
   }),
   Object.freeze({
     id: "level-2",
     name: "DATA STREAM",
-    spawn: Object.freeze({ x: 480, y: 270 }),
+    spawn: Object.freeze({ x: 240, y: 414 }),
   }),
   Object.freeze({
     id: "level-3",
     name: "CORE SYSTEM",
-    spawn: Object.freeze({ x: 480, y: 270 }),
+    spawn: Object.freeze({ x: 240, y: 414 }),
   }),
 ]);
 

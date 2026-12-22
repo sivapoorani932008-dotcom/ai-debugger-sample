@@ -2,8 +2,8 @@ export function createPlayer(spawn) {
   return {
     x: spawn.x,
     y: spawn.y,
-    width: 32,
-    height: 48,
+    width: 54,
+    height: 80,
     input: {
       down: false,
       left: false,

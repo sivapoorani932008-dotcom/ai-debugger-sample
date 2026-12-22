@@ -1,6 +1,6 @@
 # AI Debugger
 
-AI Debugger is a 2D browser game project for **Project G0462**. The project includes a cyber-themed main menu with Play, Instructions, and Exit screens, an animated Canvas cyber laboratory that adapts across three level palettes, a reusable animation loop, keyboard input handling, and modules for player state, levels, game updates, and UI. Gameplay is not implemented yet.
+AI Debugger is a 2D browser game project for **Project G0462**. The project includes a cyber-themed main menu with Play, Instructions, and Exit screens, an animated Canvas cyber laboratory that adapts across three level palettes, and DebugBot, a custom white-and-navy robot with glowing cyan eyes and a gentle idle animation. Reusable modules handle rendering, player state, levels, keyboard input, game updates, and UI. Gameplay is not implemented yet.
 
 ## Project structure
 
@@ -12,6 +12,7 @@ AI Debugger is a 2D browser game project for **Project G0462**. The project incl
 ├── src/
 │   ├── game.js        # Game state and update flow
 │   ├── game-loop.js   # Reusable requestAnimationFrame loop
+│   ├── debugbot.js       # Canvas artwork and idle animation for DebugBot
 │   ├── input.js          # Keyboard input state
 │   ├── lab-background.js # Animated laboratory Canvas scene
 │   ├── levels.js         # Three level definitions
