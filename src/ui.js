@@ -289,30 +289,39 @@ export class GameUI {
     }
 
     const isSwitchPuzzle = debugging.context === "environment-switch";
+    const isAdvancedPuzzle = debugging.context === "advanced-core";
     const challenge = getCurrentDebugChallenge(debugging);
     this.debuggingTitle.textContent = challenge.title;
     this.debuggingDiagnosis.textContent = challenge.diagnosis;
-    const progressLabel = isSwitchPuzzle
-      ? "LEVEL 2 SWITCH SYSTEMS"
-      : "LEVEL 1 CHECKPOINTS";
+    const progressLabel = isAdvancedPuzzle
+      ? "LEVEL 3 CORE PANELS"
+      : isSwitchPuzzle
+        ? "LEVEL 2 SWITCH SYSTEMS"
+        : "LEVEL 1 CHECKPOINTS";
     if (this.debuggingProgressLabel.textContent !== progressLabel) {
       this.debuggingProgressLabel.textContent = progressLabel;
     }
-    const progressValue = isSwitchPuzzle
-      ? game.solvedSwitchIds.length
-      : debugging.solvedChallengeIds.length;
-    const progressMax = isSwitchPuzzle
-      ? ENVIRONMENT_SWITCH_CHALLENGES.length
-      : DEBUG_CHALLENGES.length;
+    const progressValue = isAdvancedPuzzle
+      ? game.solvedAdvancedIds.length
+      : isSwitchPuzzle
+        ? game.solvedSwitchIds.length
+        : debugging.solvedChallengeIds.length;
+    const progressMax = isAdvancedPuzzle
+      ? ADVANCED_DEBUG_CHALLENGES.length
+      : isSwitchPuzzle
+        ? ENVIRONMENT_SWITCH_CHALLENGES.length
+        : DEBUG_CHALLENGES.length;
     if (this.debuggingProgress.value !== progressValue) {
       this.debuggingProgress.value = progressValue;
     }
     if (this.debuggingProgress.max !== progressMax) {
       this.debuggingProgress.max = progressMax;
     }
-    const progressDescription = isSwitchPuzzle
-      ? `${progressValue} of ${progressMax} switch diagnostics repaired`
-      : `${progressValue} of ${progressMax} checkpoints saved`;
+    const progressDescription = isAdvancedPuzzle
+      ? `${progressValue} of ${progressMax} core panels stabilized`
+      : isSwitchPuzzle
+        ? `${progressValue} of ${progressMax} switch diagnostics repaired`
+        : `${progressValue} of ${progressMax} checkpoints saved`;
     if (this.debuggingProgress.textContent !== progressDescription) {
       this.debuggingProgress.textContent = progressDescription;
     }

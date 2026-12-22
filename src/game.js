@@ -571,6 +571,8 @@ export function replayDebugging(game) {
     game.rewardedSwitchChallengeIds = [];
     game.solvedAdvancedIds = [];
     game.score = 0;
+    game.gameTimerSeconds = 0;
+    game.paused = false;
     game.levelStarted = true;
     game.checkpointMessage = null;
     game.checkpointMessageExpiresAt = 0;
