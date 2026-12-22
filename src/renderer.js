@@ -1,4 +1,4 @@
-const GRID_SPACING = 42;
+import { drawLabBackground } from "./lab-background.js";
 
 export class CanvasRenderer {
   constructor(canvas) {
@@ -32,39 +32,21 @@ export class CanvasRenderer {
     this.context.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
   }
 
-  render() {
+  render(game = this.game) {
     const { context, width, height } = this;
 
+    if (game) {
+      this.game = game;
+    }
+
     context.clearRect(0, 0, width, height);
-    context.strokeStyle = "rgba(77, 244, 220, 0.055)";
-    context.lineWidth = 1;
-
-    for (let x = GRID_SPACING; x < width; x += GRID_SPACING) {
-      context.beginPath();
-      context.moveTo(x, 0);
-      context.lineTo(x, height);
-      context.stroke();
-    }
-
-    for (let y = GRID_SPACING; y < height; y += GRID_SPACING) {
-      context.beginPath();
-      context.moveTo(0, y);
-      context.lineTo(width, y);
-      context.stroke();
-    }
-
-    const glow = context.createRadialGradient(
-      width / 2,
-      height / 2,
-      12,
-      width / 2,
-      height / 2,
-      Math.max(width, height) * 0.6,
+    drawLabBackground(
+      context,
+      width,
+      height,
+      this.game?.elapsedSeconds ?? 0,
+      this.game?.currentLevelIndex ?? 0,
     );
-    glow.addColorStop(0, "rgba(25, 117, 119, 0.17)");
-    glow.addColorStop(1, "rgba(7, 11, 18, 0)");
-    context.fillStyle = glow;
-    context.fillRect(0, 0, width, height);
   }
 
   destroy() {

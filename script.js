@@ -21,13 +21,13 @@ export function startGame() {
       ui.render(game);
     },
   );
+  loop.start();
+
   const menu = new MenuController(menuRoot, {
     onPlay: () => {
       input.start();
-      loop.start();
     },
     onLeavePlay: () => {
-      loop.stop();
       input.stop();
     },
   });
