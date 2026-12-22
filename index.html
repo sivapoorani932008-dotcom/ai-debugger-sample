@@ -77,7 +77,7 @@
             <p class="eyebrow">FIELD GUIDE <span>//</span> CONTROLS</p>
             <h2 id="instructions-title" tabindex="-1">INSTRUCTIONS</h2>
             <p class="detail-copy">
-              Move through the lab, land on platforms, and access terminals with E.
+              Explore the lab, then inspect a terminal and find the faulty robot logic.
             </p>
             <div class="control-list">
               <div class="control-row">
@@ -91,7 +91,7 @@
                 <kbd class="space-key">↑ / W / SPACE</kbd>
               </div>
               <div class="control-row">
-                <span>INTERACT</span>
+                <span>DEBUG AT TERMINAL</span>
                 <kbd class="space-key">E</kbd>
               </div>
             </div>
@@ -113,17 +113,72 @@
             <p class="detail-copy">Level 01 <span>—</span> Initialization</p>
             <div class="ready-card">
               <span class="core-status-light" aria-hidden="true"></span>
-              <span>GAMEPLAY MODULE</span>
-              <b>PENDING</b>
+              <span>DEBUG SIMULATION</span>
+              <b>ONLINE</b>
             </div>
             <div class="level-status" aria-live="polite">
               <span data-level-number>LEVEL 01 / 03</span>
               <span data-level-name>INITIALIZATION</span>
             </div>
             <p class="coming-soon" data-input-status>KEYBOARD INPUT READY</p>
-            <p class="interaction-status" data-interaction-status aria-live="polite">
+            <p
+              class="interaction-status"
+              data-interaction-status
+              aria-live="polite"
+              tabindex="-1"
+            >
               Explore the lab
             </p>
+            <section
+              class="debugging-panel"
+              data-debugging-panel
+              aria-labelledby="debugging-title"
+              hidden
+            >
+              <p class="eyebrow">ROBOT DIAGNOSTICS <span>//</span> SELECT THE BUG</p>
+              <h3 id="debugging-title" data-debugging-title></h3>
+              <p class="debugging-diagnosis" data-debugging-diagnosis></p>
+              <label class="debugging-progress-label" for="debugging-progress">
+                DEBUGGING PROGRESS
+              </label>
+              <progress
+                class="debugging-progress"
+                id="debugging-progress"
+                data-debugging-progress
+                value="0"
+                max="3"
+              >0 of 3 malfunctions fixed</progress>
+              <p class="debugging-hint">
+                Read each line and select the condition that prevents the robot
+                from working.
+              </p>
+              <ol class="debugging-lines" data-debugging-lines></ol>
+              <p
+                class="debugging-feedback"
+                data-debugging-feedback
+                aria-live="assertive"
+              ></p>
+              <code
+                class="debugging-correction"
+                data-debugging-correction
+                hidden
+              ></code>
+              <button
+                class="menu-button menu-button-primary debugging-action"
+                data-debugging-action
+                type="button"
+                hidden
+              ></button>
+              <button
+                class="menu-button debugging-close"
+                data-debugging-close
+                type="button"
+              >
+                <span class="button-index" aria-hidden="true">×</span>
+                <span>CLOSE DEBUGGER</span>
+                <span class="button-arrow" aria-hidden="true">›</span>
+              </button>
+            </section>
             <button class="menu-button detail-back" type="button" data-menu-action="back">
               <span class="button-index" aria-hidden="true">←</span>
               <span>RETURN TO MENU</span>

@@ -1,6 +1,6 @@
 # AI Debugger
 
-AI Debugger is a 2D browser game project for **Project G0462**. The project includes a cyber-themed main menu with Play, Instructions, and Exit screens, an animated Canvas cyber laboratory that adapts across three level palettes, and DebugBot, a custom white-and-navy robot with glowing cyan eyes and a gentle idle animation. Reusable modules handle rendering, player movement, wall and platform collisions, interactive terminals, keyboard input, levels, and UI. Full gameplay is still in development.
+AI Debugger is a 2D browser game project for **Project G0462**. Explore a cyber-themed Canvas laboratory as DebugBot, inspect simple robot logic at terminals, and find the faulty condition in three beginner-friendly malfunction scenarios. Reusable modules handle rendering, player movement, collisions, debugging challenges, keyboard input, levels, and UI.
 
 ## Project structure
 
@@ -11,7 +11,8 @@ AI Debugger is a 2D browser game project for **Project G0462**. The project incl
 ├── script.js          # Application entry point and menu wiring
 ├── src/
 │   ├── collision.js       # Platform, wall, and interactable collision queries
-│   ├── game.js            # Game state and update flow
+│   ├── debug-challenges.js # Beginner-friendly malfunction scenarios and logic
+│   ├── game.js            # Game state, movement, and debugging progress
 │   ├── game-loop.js       # Reusable requestAnimationFrame loop
 │   ├── debugbot.js       # Canvas artwork and idle animation for DebugBot
 │   ├── input.js          # Keyboard input state
@@ -30,6 +31,10 @@ AI Debugger is a 2D browser game project for **Project G0462**. The project incl
 - Jump with **Up**, **W**, or **Space**.
 - Press **E** near a lab terminal to interact.
 - DebugBot accelerates smoothly, jumps with gravity, collides with solid lab geometry, and is kept within level bounds.
+
+## Debugging
+
+Press **E** near a terminal to start a debugging session. Read the malfunction description, inspect each logic line, and select the condition that causes the fault. Incorrect selections give a hint and can be retried; correct selections explain the fix and unlock the next scenario. The progress bar tracks the three malfunctions solved during the session.
 
 ## Run locally
 

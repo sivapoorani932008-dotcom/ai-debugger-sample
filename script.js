@@ -1,4 +1,11 @@
-import { createGame, updateGame } from "./src/game.js";
+import {
+  advanceDebugging,
+  chooseDebugLine,
+  closeDebugging,
+  createGame,
+  replayDebugging,
+  updateGame,
+} from "./src/game.js";
 import { GameLoop } from "./src/game-loop.js";
 import { KeyboardInput } from "./src/input.js";
 import { MenuController } from "./src/menu.js";
@@ -12,7 +19,12 @@ export function startGame() {
   const game = createGame();
   const input = new KeyboardInput(window);
   const renderer = new CanvasRenderer(canvas);
-  const ui = new GameUI(uiRoot);
+  const ui = new GameUI(uiRoot, {
+    onAnswer: (lineId) => chooseDebugLine(game, lineId),
+    onAdvance: () => advanceDebugging(game),
+    onReplay: () => replayDebugging(game),
+    onClose: () => closeDebugging(game),
+  });
   renderer.render(game);
   const loop = new GameLoop(
     (deltaSeconds) => updateGame(game, input.snapshot(), deltaSeconds),
@@ -34,6 +46,7 @@ export function startGame() {
 
   return () => {
     menu.destroy();
+    ui.destroy();
     loop.stop();
     input.stop();
     renderer.destroy();

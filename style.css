@@ -505,6 +505,156 @@ kbd {
   letter-spacing: 0.09em;
 }
 
+.debugging-panel {
+  width: 100%;
+  margin: 20px auto 0;
+  padding: 18px;
+  border: 1px solid rgb(77 244 220 / 28%);
+  background: rgb(5 15 22 / 92%);
+  text-align: left;
+}
+
+.debugging-panel[hidden] {
+  display: none;
+}
+
+.debugging-panel [hidden] {
+  display: none;
+}
+
+.debugging-panel .eyebrow {
+  margin-bottom: 12px;
+  font-size: 8px;
+}
+
+.debugging-panel h3 {
+  margin: 0;
+  color: #e7f2f5;
+  font-size: clamp(17px, 4vw, 22px);
+  letter-spacing: -0.035em;
+}
+
+.debugging-diagnosis,
+.debugging-hint,
+.debugging-progress-label,
+.debugging-feedback,
+.debugging-correction {
+  font-family: var(--mono);
+}
+
+.debugging-diagnosis {
+  margin: 9px 0 15px;
+  color: #9badb4;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.debugging-progress-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--cyan);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.debugging-progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  accent-color: var(--cyan);
+}
+
+.debugging-hint {
+  margin: 12px 0 8px;
+  color: #8499a3;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.debugging-lines {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.debugging-lines button {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 9px 10px;
+  border: 1px solid rgb(120 163 174 / 16%);
+  background: rgb(10 25 34 / 88%);
+  color: #c9d8dc;
+  cursor: pointer;
+  text-align: left;
+}
+
+.debugging-lines button:hover,
+.debugging-lines button:focus-visible,
+.debugging-lines button[aria-pressed="true"] {
+  border-color: rgb(77 244 220 / 64%);
+  background: rgb(15 45 52 / 92%);
+  outline: none;
+}
+
+.debugging-lines button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.debugging-lines button:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.code-line-number {
+  flex: 0 0 auto;
+  color: #63828c;
+  font: 9px/1.6 var(--mono);
+}
+
+.debugging-lines code,
+.debugging-correction {
+  color: #d3e2e5;
+  font: 9px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.debugging-feedback {
+  min-height: 16px;
+  margin: 11px 0 0;
+  color: #ffba8d;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.debugging-feedback[data-feedback-type="correct"] {
+  color: var(--cyan);
+}
+
+.debugging-correction {
+  display: block;
+  margin-top: 6px;
+  padding: 8px;
+  border-left: 2px solid var(--cyan);
+  background: rgb(16 51 53 / 65%);
+  white-space: normal;
+}
+
+.debugging-correction[hidden] {
+  display: none;
+}
+
+.debugging-action,
+.debugging-close {
+  width: 100%;
+  margin-top: 10px;
+}
+
 .detail-back {
   width: min(100%, 340px);
   margin: 22px auto 0;
@@ -677,6 +827,15 @@ kbd {
 
   .control-row + .control-row {
     border-top: 1px solid rgb(120 163 174 / 12%);
+  }
+
+  .debugging-panel {
+    padding: 14px;
+  }
+
+  .debugging-lines code,
+  .debugging-correction {
+    font-size: 8px;
   }
 
   .key-group {
