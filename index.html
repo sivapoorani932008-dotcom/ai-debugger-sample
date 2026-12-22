@@ -112,6 +112,24 @@
               LEVEL 01 <span>//</span> TRAINING SIMULATION
             </p>
             <h2 id="ready-title" tabindex="-1">DEBUGGING BASICS</h2>
+            <div class="hud-controls" data-hud-controls aria-label="Game controls">
+              <span class="hud-timer" data-game-timer aria-label="Elapsed time">00:00</span>
+              <button
+                class="hud-control-button"
+                type="button"
+                data-level-action="toggle-pause"
+                aria-pressed="false"
+              >
+                PAUSE
+              </button>
+              <button
+                class="hud-control-button"
+                type="button"
+                data-level-action="restart-level"
+              >
+                RESTART
+              </button>
+            </div>
             <section
               class="debug-energy"
               data-debug-energy

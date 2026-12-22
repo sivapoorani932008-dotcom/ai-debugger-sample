@@ -6,9 +6,11 @@ import {
   continueToLevel3,
   createGame,
   replayDebugging,
+  restartCurrentLevel,
   retryLevel2,
   returnToLevelComplete,
   startLevel,
+  togglePause,
   updateGame,
 } from "./src/game.js";
 import { GameLoop } from "./src/game-loop.js";
@@ -33,6 +35,8 @@ export function startGame() {
     onContinue: () => continueLevel(game),
     onRetryEnvironment: () => retryLevel2(game),
     onContinueLevel3: () => continueToLevel3(game),
+    onTogglePause: () => togglePause(game),
+    onRestartLevel: () => restartCurrentLevel(game),
     onReturnToCompletion: () => returnToLevelComplete(game),
   });
   renderer.render(game);

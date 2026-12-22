@@ -1256,3 +1256,46 @@ kbd {
   border-color: rgba(104, 255, 208, 0.6);
   animation: victory-pulse 2s ease-in-out infinite;
 }
+
+.hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.hud-timer {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: #9affef;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid rgba(77, 244, 220, 0.35);
+  border-radius: 6px;
+  background: rgba(7, 21, 30, 0.72);
+  margin-right: auto;
+}
+
+.hud-control-button {
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: #d7f7f2;
+  background: rgba(16, 35, 46, 0.85);
+  border: 1px solid rgba(119, 170, 182, 0.45);
+  border-radius: 6px;
+  padding: 0.38rem 0.72rem;
+  cursor: pointer;
+}
+
+.hud-control-button:hover,
+.hud-control-button:focus-visible {
+  border-color: #4df4dc;
+  color: #ffffff;
+  outline: none;
+}
+
+.hud-control-button[aria-pressed="true"] {
+  border-color: #ffb36b;
+  color: #ffb36b;
+}

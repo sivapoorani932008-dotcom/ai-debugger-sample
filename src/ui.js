@@ -1,4 +1,5 @@
 import {
+  ADVANCED_DEBUG_CHALLENGES,
   DEBUG_CHALLENGES,
   ENVIRONMENT_SWITCH_CHALLENGES,
 } from "./debug-challenges.js";
@@ -29,6 +30,8 @@ export class GameUI {
       onContinue = () => {},
       onRetryEnvironment = () => {},
       onContinueLevel3 = () => {},
+      onTogglePause = () => {},
+      onRestartLevel = () => {},
       onReturnToCompletion = () => {},
     } = {},
   ) {
@@ -77,6 +80,11 @@ export class GameUI {
     this.gameReplayButton = root.querySelector(
       '[data-level-action="replay-game"]',
     );
+    this.hudTimer = root.querySelector("[data-game-timer]");
+    this.pauseButton = root.querySelector('[data-level-action="toggle-pause"]');
+    this.restartButton = root.querySelector(
+      '[data-level-action="restart-level"]',
+    );
     this.environmentStatus = root.querySelector("[data-environment-status]");
     this.levelStartButton = root.querySelector('[data-level-action="start"]');
     this.levelReplayButton = root.querySelector('[data-level-action="replay"]');
@@ -123,6 +131,8 @@ export class GameUI {
     this.onContinue = onContinue;
     this.onRetryEnvironment = onRetryEnvironment;
     this.onContinueLevel3 = onContinueLevel3;
+    this.onTogglePause = onTogglePause;
+    this.onRestartLevel = onRestartLevel;
     this.onReturnToCompletion = onReturnToCompletion;
     this.renderedChallengeId = null;
     this.renderedLevelStarted = false;
@@ -234,6 +244,14 @@ export class GameUI {
     }
     if (levelAction === this.gameReplayButton) {
       this.onReplay();
+      return;
+    }
+    if (levelAction === this.pauseButton) {
+      this.onTogglePause();
+      return;
+    }
+    if (levelAction === this.restartButton) {
+      this.onRestartLevel();
       return;
     }
 
@@ -432,6 +450,19 @@ export class GameUI {
     this.level2CompleteEnergy.textContent =
       `${game.debugEnergy} / ${MAX_DEBUG_ENERGY} ENERGY`;
     this.debugEnergy.hidden = !game.environmentPreview;
+    if (this.hudTimer) {
+      const totalSeconds = Math.floor(game.gameTimerSeconds ?? 0);
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const seconds = String(totalSeconds % 60).padStart(2, "0");
+      const formattedTime = `${minutes}:${seconds}`;
+      if (this.hudTimer.textContent !== formattedTime) {
+        this.hudTimer.textContent = formattedTime;
+      }
+    }
+    if (this.pauseButton) {
+      this.pauseButton.setAttribute("aria-pressed", String(Boolean(game.paused)));
+      this.pauseButton.textContent = game.paused ? "RESUME" : "PAUSE";
+    }
     const energyValue = `${game.debugEnergy} / ${MAX_DEBUG_ENERGY}`;
     if (this.energyValue.textContent !== energyValue) {
       this.energyValue.textContent = energyValue;
@@ -483,20 +514,29 @@ export class GameUI {
     }
 
     const switchPuzzle = game.debugging.context === "environment-switch";
-    const challengeCount = switchPuzzle
-      ? ENVIRONMENT_SWITCH_CHALLENGES.length
-      : DEBUG_CHALLENGES.length;
-    const solvedCount = switchPuzzle
-      ? game.solvedSwitchIds.length
-      : game.debugging.solvedChallengeIds.length;
+    const advancedPuzzle = game.currentLevelIndex === 2;
+    const challengeCount = advancedPuzzle
+      ? ADVANCED_DEBUG_CHALLENGES.length
+      : switchPuzzle
+        ? ENVIRONMENT_SWITCH_CHALLENGES.length
+        : DEBUG_CHALLENGES.length;
+    const solvedCount = advancedPuzzle
+      ? game.solvedAdvancedIds.length
+      : switchPuzzle
+        ? game.solvedSwitchIds.length
+        : game.debugging.solvedChallengeIds.length;
     this.levelProgress.value = solvedCount;
     this.levelProgress.max = challengeCount;
-    this.levelProgressLabel.textContent = switchPuzzle
-      ? `SWITCHES ${solvedCount} / ${challengeCount}`
-      : `CHECKPOINTS ${solvedCount} / ${challengeCount}`;
-    this.levelProgress.textContent = switchPuzzle
-      ? `${solvedCount} of ${challengeCount} switches repaired`
-      : `${solvedCount} of ${challengeCount} checkpoints`;
+    this.levelProgressLabel.textContent = advancedPuzzle
+      ? `CORE PANELS ${solvedCount} / ${challengeCount}`
+      : switchPuzzle
+        ? `SWITCHES ${solvedCount} / ${challengeCount}`
+        : `CHECKPOINTS ${solvedCount} / ${challengeCount}`;
+    this.levelProgress.textContent = advancedPuzzle
+      ? `${solvedCount} of ${challengeCount} core panels stabilized`
+      : switchPuzzle
+        ? `${solvedCount} of ${challengeCount} switches repaired`
+        : `${solvedCount} of ${challengeCount} checkpoints`;
     this.levelScore.textContent = String(game.score).padStart(4, "0");
     this.levelCompleteProgress.textContent =
       `${solvedCount} / ${challengeCount} CHECKPOINTS SECURED`;

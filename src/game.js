@@ -32,6 +32,8 @@ export function createGame() {
   return {
     currentLevelIndex: 0,
     elapsedSeconds: 0,
+    gameTimerSeconds: 0,
+    paused: false,
     inputState: {
       down: false,
       left: false,
@@ -102,6 +104,19 @@ export function updateGame(game, inputState, deltaSeconds) {
   const interactPressed = inputState.interact && !game.inputState.interact;
   game.elapsedSeconds += Math.max(0, deltaSeconds);
   game.inputState = { ...inputState };
+  if (game.paused) {
+    game.player.velocityX = 0;
+    return;
+  }
+  const timerActive =
+    (game.levelStarted || game.environmentPreview) &&
+    !game.resourceFailure &&
+    !game.level2Complete &&
+    !game.gameComplete &&
+    !(game.levelComplete && !game.environmentPreview);
+  if (timerActive) {
+    game.gameTimerSeconds += Math.max(0, deltaSeconds);
+  }
   if (
     game.environmentFeedback &&
     game.elapsedSeconds >= game.environmentFeedbackExpiresAt
@@ -313,6 +328,49 @@ function setEnvironmentSwitchActive(game, object, active) {
     door.unlocked = active;
     door.solid = !active;
   }
+}
+
+export function togglePause(game) {
+  game.paused = !game.paused;
+  if (game.paused) {
+    game.player.velocityX = 0;
+  }
+}
+
+export function restartCurrentLevel(game) {
+  game.paused = false;
+  if (game.currentLevelIndex === 1) {
+    game.level = createLevelInstance(1);
+    game.player = createPlayer(game.level.spawn);
+    game.solvedSwitchIds = [];
+    game.rewardedSwitchChallengeIds = [];
+    game.debugEnergy = STARTING_DEBUG_ENERGY;
+    game.resourceFailure = false;
+    game.level2Complete = false;
+    game.environmentFeedback = null;
+    game.environmentFeedbackExpiresAt = 0;
+    game.debugging = createDebuggingState();
+    return;
+  }
+  if (game.currentLevelIndex === 2) {
+    game.level = createLevelInstance(2);
+    game.player = createPlayer(game.level.spawn);
+    game.solvedAdvancedIds = [];
+    game.gameComplete = false;
+    game.debugging = createDebuggingState();
+    game.checkpointMessage = "LEVEL 3 RESTARTED";
+    game.checkpointMessageExpiresAt = game.elapsedSeconds + 2.5;
+    return;
+  }
+  game.debugging = createDebuggingState();
+  game.level = createLevelInstance(0);
+  game.player = createPlayer(game.level.spawn);
+  game.levelComplete = false;
+  game.levelStarted = true;
+  game.score = 0;
+  game.gameTimerSeconds = 0;
+  game.checkpointMessage = "LEVEL 1 RESTARTED";
+  game.checkpointMessageExpiresAt = game.elapsedSeconds + 2.5;
 }
 
 export function startLevel(game) {
