@@ -54,6 +54,13 @@ export class KeyboardInput {
       return;
     }
 
+    if (
+      event.target instanceof Element &&
+      event.target.closest("button, a, input, select, textarea, [contenteditable='true']")
+    ) {
+      return;
+    }
+
     event.preventDefault();
     this.pressedCodes.add(event.code);
   }

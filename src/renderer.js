@@ -13,9 +13,13 @@ export class CanvasRenderer {
       throw new Error("The browser could not create a 2D canvas context.");
     }
 
-    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver = new ResizeObserver(() => {
+      this.resize();
+      this.render();
+    });
     this.resizeObserver.observe(canvas);
     this.resize();
+    this.render();
   }
 
   resize() {

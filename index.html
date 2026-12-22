@@ -21,40 +21,132 @@
         <p class="system-status"><span aria-hidden="true"></span> SYSTEM ONLINE</p>
       </header>
 
-      <section class="game-panel" aria-labelledby="game-title">
+      <section class="game-panel" aria-label="AI Debugger game menu">
         <div class="panel-label" aria-hidden="true">
-          <span>SIMULATION ENVIRONMENT</span>
-          <span>BUILD 00.01</span>
+          <span>NEURAL LAB <i>//</i> DEBUG BAY 07</span>
+          <span>BUILD 00.03</span>
         </div>
         <canvas
           id="game-canvas"
           class="game-canvas"
-          role="img"
-          aria-label="Cyber-themed game screen. Gameplay is not implemented yet."
+          aria-hidden="true"
         >
           Your browser does not support the HTML5 Canvas element.
         </canvas>
-        <div class="intro" data-game-ui>
-          <p class="eyebrow">PROJECT G0462 <span>//</span> PHASE 02</p>
-          <h1 id="game-title">AI <span>DEBUGGER</span></h1>
-          <p class="intro-copy">Game architecture ready.</p>
-          <div class="level-status" aria-live="polite">
-            <span data-level-number>LEVEL 01 / 03</span>
-            <span data-level-name>INITIALIZATION</span>
-          </div>
-          <div class="loading-track" aria-hidden="true">
-            <span></span>
-          </div>
-          <p class="coming-soon" data-input-status>KEYBOARD INPUT READY</p>
-          <p class="gameplay-status">GAMEPLAY PENDING</p>
+        <div class="menu-root" data-menu-root>
+          <section
+            class="menu-screen main-menu"
+            data-menu-screen="menu"
+            aria-labelledby="menu-title"
+          >
+            <p class="eyebrow">PROJECT G0462 <span>//</span> NEURAL LAB</p>
+            <h1 id="menu-title" class="menu-title" tabindex="-1">AI <span>DEBUGGER</span></h1>
+            <p class="menu-tagline">AUTONOMOUS SYSTEMS. HUMAN INSIGHT.</p>
+            <div class="core-status" aria-label="AI core standing by">
+              <span class="core-status-light" aria-hidden="true"></span>
+              <span>AI CORE <b>STANDBY</b></span>
+              <span class="core-status-divider" aria-hidden="true"></span>
+              <span>VERSION 0.3</span>
+            </div>
+            <nav class="menu-actions" aria-label="Main menu">
+              <button class="menu-button menu-button-primary" type="button" data-menu-action="play">
+                <span class="button-index" aria-hidden="true">01</span>
+                <span>PLAY</span>
+                <span class="button-arrow" aria-hidden="true">›</span>
+              </button>
+              <button class="menu-button" type="button" data-menu-action="instructions">
+                <span class="button-index" aria-hidden="true">02</span>
+                <span>INSTRUCTIONS</span>
+                <span class="button-arrow" aria-hidden="true">›</span>
+              </button>
+              <button class="menu-button menu-button-exit" type="button" data-menu-action="exit">
+                <span class="button-index" aria-hidden="true">03</span>
+                <span>EXIT</span>
+                <span class="button-arrow" aria-hidden="true">›</span>
+              </button>
+            </nav>
+            <p class="menu-footnote">SYSTEM READY <span>—</span> SELECT AN OPERATION</p>
+          </section>
+
+          <section
+            class="menu-screen detail-screen"
+            data-menu-screen="instructions"
+            aria-labelledby="instructions-title"
+            hidden
+          >
+            <p class="eyebrow">FIELD GUIDE <span>//</span> CONTROLS</p>
+            <h2 id="instructions-title" tabindex="-1">INSTRUCTIONS</h2>
+            <p class="detail-copy">
+              Keyboard input is ready. Controls will be active when gameplay arrives.
+            </p>
+            <div class="control-list">
+              <div class="control-row">
+                <span>MOVEMENT</span>
+                <span class="key-group" aria-label="Arrow keys">
+                  <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
+                </span>
+              </div>
+              <div class="control-row">
+                <span>ACTION</span>
+                <kbd class="space-key">SPACE</kbd>
+              </div>
+            </div>
+            <button class="menu-button detail-back" type="button" data-menu-action="back">
+              <span class="button-index" aria-hidden="true">←</span>
+              <span>BACK TO MENU</span>
+              <span class="button-arrow" aria-hidden="true">›</span>
+            </button>
+          </section>
+
+          <section
+            class="menu-screen detail-screen"
+            data-menu-screen="play"
+            aria-labelledby="ready-title"
+            hidden
+          >
+            <p class="eyebrow">SIMULATION <span>//</span> READY</p>
+            <h2 id="ready-title" tabindex="-1">BOOT SEQUENCE</h2>
+            <p class="detail-copy">Level 01 <span>—</span> Initialization</p>
+            <div class="ready-card">
+              <span class="core-status-light" aria-hidden="true"></span>
+              <span>GAMEPLAY MODULE</span>
+              <b>PENDING</b>
+            </div>
+            <div class="level-status" aria-live="polite">
+              <span data-level-number>LEVEL 01 / 03</span>
+              <span data-level-name>INITIALIZATION</span>
+            </div>
+            <p class="coming-soon" data-input-status>KEYBOARD INPUT READY</p>
+            <button class="menu-button detail-back" type="button" data-menu-action="back">
+              <span class="button-index" aria-hidden="true">←</span>
+              <span>RETURN TO MENU</span>
+              <span class="button-arrow" aria-hidden="true">›</span>
+            </button>
+          </section>
+
+          <section
+            class="menu-screen detail-screen"
+            data-menu-screen="exit"
+            aria-labelledby="exit-title"
+            hidden
+          >
+            <p class="eyebrow">NEURAL LAB <span>//</span> SESSION CLOSED</p>
+            <h2 id="exit-title" tabindex="-1">SYSTEM OFFLINE</h2>
+            <p class="detail-copy">Your session has ended. You may close this browser tab.</p>
+            <button class="menu-button detail-back" type="button" data-menu-action="back">
+              <span class="button-index" aria-hidden="true">←</span>
+              <span>RETURN TO MENU</span>
+              <span class="button-arrow" aria-hidden="true">›</span>
+            </button>
+          </section>
         </div>
         <div class="panel-corner panel-corner-top" aria-hidden="true"></div>
         <div class="panel-corner panel-corner-bottom" aria-hidden="true"></div>
       </section>
 
       <footer class="footer">
-        <span>HTML5 CANVAS <i aria-hidden="true">/</i> 2D PROJECT</span>
-        <span>VERSION 0.1.0</span>
+        <span>HTML5 CANVAS <i aria-hidden="true">/</i> NEURAL LAB</span>
+        <span>G0462 <i aria-hidden="true">/</i> V0.3.0</span>
       </footer>
     </main>
   </body>
