@@ -113,6 +113,26 @@
             </p>
             <h2 id="ready-title" tabindex="-1">DEBUGGING BASICS</h2>
             <section
+              class="debug-energy"
+              data-debug-energy
+              aria-labelledby="debug-energy-label"
+              hidden
+            >
+              <div class="debug-energy-heading">
+                <span id="debug-energy-label">DEBUG ENERGY</span>
+                <strong data-energy-value>3 / 5</strong>
+              </div>
+              <progress data-energy-progress value="3" max="5">
+                3 of 5 debugging energy
+              </progress>
+              <p
+                class="debug-energy-warning"
+                data-energy-warning
+                aria-live="assertive"
+                hidden
+              ></p>
+            </section>
+            <section
               class="level-intro"
               data-level-intro
               aria-labelledby="level-intro-title"
@@ -301,6 +321,40 @@
                 type="button"
               >
                 <span class="button-index" aria-hidden="true">←</span>
+                <span>BACK TO LEVEL 1 RESULTS</span>
+                <span class="button-arrow" aria-hidden="true">›</span>
+              </button>
+            </section>
+            <section
+              class="level-failure"
+              data-level-failure
+              aria-labelledby="level-failure-title"
+              hidden
+            >
+              <p class="eyebrow">LEVEL 02 <span>//</span> ENERGY DEPLETED</p>
+              <span class="completion-emblem failure-emblem" aria-hidden="true">
+                0%
+              </span>
+              <h3 id="level-failure-title" tabindex="-1">SYSTEM SHUTDOWN</h3>
+              <p class="level-intro-copy">
+                DebugBot ran out of debugging energy. Retry Level 2 and choose
+                carefully; incorrect fixes consume energy.
+              </p>
+              <button
+                class="menu-button menu-button-primary level-failure-button"
+                data-level-action="retry-environment"
+                type="button"
+              >
+                <span class="button-index" aria-hidden="true">01</span>
+                <span>RETRY LEVEL 2</span>
+                <span class="button-arrow" aria-hidden="true">›</span>
+              </button>
+              <button
+                class="menu-button level-failure-button"
+                data-level-action="failure-return"
+                type="button"
+              >
+                <span class="button-index" aria-hidden="true">02</span>
                 <span>BACK TO LEVEL 1 RESULTS</span>
                 <span class="button-arrow" aria-hidden="true">›</span>
               </button>

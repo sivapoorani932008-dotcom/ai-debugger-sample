@@ -7,6 +7,11 @@ import { createLevelInstance, LEVELS } from "./levels.js";
 import { createPlayer, updatePlayer } from "./player.js";
 
 const POINTS_PER_CHALLENGE = 100;
+export const MAX_DEBUG_ENERGY = 5;
+export const STARTING_DEBUG_ENERGY = 3;
+export const LOW_DEBUG_ENERGY_THRESHOLD = 1;
+const DEBUG_ENERGY_COST = 1;
+const DEBUG_ENERGY_REWARD = 1;
 
 function createDebuggingState() {
   return {
@@ -43,8 +48,11 @@ export function createGame() {
     environmentPreview: false,
     environmentFeedback: null,
     environmentFeedbackExpiresAt: 0,
+    debugEnergy: STARTING_DEBUG_ENERGY,
+    resourceFailure: false,
     score: 0,
     solvedSwitchIds: [],
+    rewardedSwitchChallengeIds: [],
     debugging: createDebuggingState(),
     level,
     levelCount: LEVELS.length,
@@ -91,7 +99,8 @@ export function updateGame(game, inputState, deltaSeconds) {
     game.checkpointMessage = null;
   }
   const canMovePlayer =
-    game.environmentPreview || (game.levelStarted && !game.levelComplete);
+    !game.resourceFailure &&
+    (game.environmentPreview || (game.levelStarted && !game.levelComplete));
   if (!canMovePlayer || game.debugging.active) {
     game.player.velocityX = 0;
   } else {
@@ -244,24 +253,41 @@ export function chooseDebugLine(game, lineId) {
 
   debugging.selectedLineId = lineId;
   if (lineId === challenge.faultyLineId) {
+    let pointsEarned = 0;
+    let energyRestored = 0;
     if (
       debugging.context === "environment-switch" &&
       !game.solvedSwitchIds.includes(challenge.switchId)
     ) {
       game.solvedSwitchIds.push(challenge.switchId);
-      game.score += POINTS_PER_CHALLENGE;
+    }
+    if (
+      debugging.context === "environment-switch" &&
+      !game.rewardedSwitchChallengeIds.includes(challenge.id)
+    ) {
+      game.rewardedSwitchChallengeIds.push(challenge.id);
+      pointsEarned = POINTS_PER_CHALLENGE;
+      game.score += pointsEarned;
+      const previousEnergy = game.debugEnergy;
+      game.debugEnergy = Math.min(
+        MAX_DEBUG_ENERGY,
+        game.debugEnergy + DEBUG_ENERGY_REWARD,
+      );
+      energyRestored = game.debugEnergy - previousEnergy;
     } else if (
       debugging.context !== "environment-switch" &&
       !debugging.solvedChallengeIds.includes(challenge.id)
     ) {
       debugging.solvedChallengeIds.push(challenge.id);
-      game.score += POINTS_PER_CHALLENGE;
+      pointsEarned = POINTS_PER_CHALLENGE;
+      game.score += pointsEarned;
     }
     debugging.feedback = {
       type: "correct",
       message: challenge.explanation,
       correction: challenge.correction,
-      pointsEarned: POINTS_PER_CHALLENGE,
+      pointsEarned,
+      energyRestored,
     };
   } else {
     debugging.feedback = {
@@ -269,7 +295,24 @@ export function chooseDebugLine(game, lineId) {
       message: `Not quite. Hint: ${challenge.hint}`,
       correction: "",
     };
+    if (debugging.context === "environment-switch") {
+      game.debugEnergy = Math.max(0, game.debugEnergy - DEBUG_ENERGY_COST);
+      if (game.debugEnergy === 0) {
+        failLevel2ForEnergy(game);
+      }
+    }
   }
+}
+
+function failLevel2ForEnergy(game) {
+  game.resourceFailure = true;
+  game.debugging.active = false;
+  game.debugging.context = "level1";
+  game.debugging.environmentChallengeId = null;
+  game.debugging.selectedLineId = null;
+  game.debugging.feedback = null;
+  game.environmentFeedback = null;
+  game.nearbyInteractiveObject = null;
 }
 
 export function advanceDebugging(game) {
@@ -332,7 +375,10 @@ export function replayDebugging(game) {
     game.environmentPreview = false;
     game.environmentFeedback = null;
     game.environmentFeedbackExpiresAt = 0;
+    game.debugEnergy = STARTING_DEBUG_ENERGY;
+    game.resourceFailure = false;
     game.solvedSwitchIds = [];
+    game.rewardedSwitchChallengeIds = [];
     game.score = 0;
     game.levelStarted = true;
     game.checkpointMessage = null;
@@ -349,14 +395,41 @@ export function continueLevel(game) {
     game.level = createLevelInstance(1);
     game.player = createPlayer(game.level.spawn);
     game.solvedSwitchIds = [];
+    game.debugEnergy = STARTING_DEBUG_ENERGY;
+    game.resourceFailure = false;
     game.environmentFeedback = null;
     game.environmentFeedbackExpiresAt = 0;
     game.nearbyInteractiveObject = null;
   }
 }
 
+export function retryLevel2(game) {
+  if (!game.resourceFailure) {
+    return;
+  }
+
+  game.nextLevelPreview = true;
+  game.environmentPreview = true;
+  game.currentLevelIndex = 1;
+  game.level = createLevelInstance(1);
+  game.player = createPlayer(game.level.spawn);
+  game.solvedSwitchIds = [];
+  game.debugEnergy = STARTING_DEBUG_ENERGY;
+  game.resourceFailure = false;
+  game.debugging.active = false;
+  game.debugging.context = "level1";
+  game.debugging.environmentChallengeId = null;
+  game.debugging.selectedLineId = null;
+  game.debugging.feedback = null;
+  game.environmentFeedback = null;
+  game.environmentFeedbackExpiresAt = 0;
+  game.nearbyInteractiveObject = null;
+  game.interactionFeedback = null;
+}
+
 export function returnToLevelComplete(game) {
   game.nextLevelPreview = false;
+  game.resourceFailure = false;
   if (game.environmentPreview) {
     game.environmentPreview = false;
     game.currentLevelIndex = 0;

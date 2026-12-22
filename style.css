@@ -398,6 +398,52 @@ body::before {
   outline-offset: 7px;
 }
 
+.debug-energy {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 14px 0 18px;
+  padding: 11px 14px;
+  border: 1px solid rgb(105 223 255 / 28%);
+  background: rgb(8 28 39 / 82%);
+  text-align: left;
+}
+
+.debug-energy[hidden] {
+  display: none;
+}
+
+.debug-energy-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: #a9f1ff;
+  font: 9px/1.5 var(--mono);
+  letter-spacing: 0.12em;
+}
+
+.debug-energy-heading strong {
+  color: var(--cyan);
+  font-size: 11px;
+}
+
+.debug-energy progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--cyan);
+}
+
+.debug-energy-warning {
+  margin: 0;
+  color: #ffb36b;
+  font: 9px/1.6 var(--mono);
+  letter-spacing: 0.07em;
+}
+
+.debug-energy-warning[hidden] {
+  display: none;
+}
+
 .detail-copy {
   max-width: 390px;
   margin: 16px auto 26px;
@@ -614,6 +660,42 @@ kbd {
   background: rgb(5 15 22 / 92%);
   text-align: center;
   animation: completion-arrive 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.level-failure {
+  width: 100%;
+  margin-top: 18px;
+  padding: 22px 18px;
+  border: 1px solid rgb(255 179 107 / 38%);
+  background: rgb(18 13 13 / 94%);
+  text-align: center;
+  animation: completion-arrive 420ms ease-out both;
+}
+
+.level-failure[hidden] {
+  display: none;
+}
+
+.level-failure h3 {
+  margin: 0;
+  color: #ffc184;
+  font-size: clamp(24px, 5vw, 36px);
+  letter-spacing: -0.04em;
+}
+
+.level-failure .level-intro-copy {
+  text-align: center;
+}
+
+.level-failure-button {
+  width: min(100%, 340px);
+  margin: 10px auto 0;
+}
+
+.failure-emblem {
+  border-color: rgb(255 179 107 / 70%);
+  color: #ffb36b;
+  box-shadow: 0 0 28px rgb(255 179 107 / 18%);
 }
 
 .level-complete::before {

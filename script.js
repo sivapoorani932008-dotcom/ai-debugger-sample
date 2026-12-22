@@ -5,6 +5,7 @@ import {
   continueLevel,
   createGame,
   replayDebugging,
+  retryLevel2,
   returnToLevelComplete,
   startLevel,
   updateGame,
@@ -29,6 +30,7 @@ export function startGame() {
     onClose: () => closeDebugging(game),
     onStartLevel: () => startLevel(game),
     onContinue: () => continueLevel(game),
+    onRetryEnvironment: () => retryLevel2(game),
     onReturnToCompletion: () => returnToLevelComplete(game),
   });
   renderer.render(game);
