@@ -1,50 +1,29 @@
-# AI Debugger
+# AI Debugger — Project G0462
 
-AI Debugger is a 2D browser game project for **Project G0462**. Play Level 1 as DebugBot in a cyber-themed Canvas laboratory: learn the controls, inspect simple robot logic at a terminal, and find the faulty condition in five beginner-friendly malfunction scenarios. Level 2 opens into an advanced digital lab preview with switch diagnostics, a security door, and electronic platforms.
+AI Debugger is a 2D browser-based puzzle platformer for **Project G0462**. Guide **DebugBot** through three cyber laboratories, inspect faulty code, manage debugging energy, and restore the AI Core.
 
-## Project structure
+## Levels
 
-```text
-.
-├── index.html
-├── style.css
-├── script.js          # Application entry point and menu wiring
-├── src/
-│   ├── collision.js       # Platform, wall, and interactable collision queries
-│   ├── debug-challenges.js # Beginner-friendly malfunction scenarios and logic
-│   ├── game.js            # Game state, movement, and debugging progress
-│   ├── game-loop.js       # Reusable requestAnimationFrame loop
-│   ├── debugbot.js       # Canvas artwork and idle animation for DebugBot
-│   ├── input.js          # Keyboard input state
-│   ├── lab-background.js # Animated laboratory Canvas scene
-│   ├── levels.js         # Per-level layouts, platforms, and interactive objects
-│   ├── menu.js           # Main menu, instructions, and exit navigation
-│   ├── player.js         # Player movement and physics
-│   ├── renderer.js       # Canvas setup, resizing, and rendering
-│   └── ui.js             # Level and input status display
-└── README.md
-```
+1. **Level 1 — INITIALIZATION (`DEBUGGING BASICS`)**
+   - Move to the lab terminal and press **E** to solve five single-line logic errors.
+   - Each correct fix awards **100 points** and saves a checkpoint.
+2. **Level 2 — DATA STREAM**
+   - Combines logic debugging, connected switches, and a limited **Debug Energy** resource (starts at **3 / 5**, **-1** on incorrect answers, **+1** on correct fixes capped at 5).
+   - A low-energy warning appears at **1** unit; reaching **0** triggers a system shutdown with **Retry Level 2**.
+   - Solve the chain: **Platform Power Switch** → **Security Release Switch** → **Data Node** → enter the unlocked **Data Vault Door** to unlock Level 3.
+3. **Level 3 — CORE SYSTEM**
+   - High-tech AI control room featuring multi-tier electronic platforms and moving security drones.
+   - Solve three sequential, multi-condition debugging puzzles (**200 points** each): **Cooling Control Panel** → **Routing Control Panel** → **AI Core Console**.
+   - Restoring the final console completes the game, halts the drones, displays the final score, and shows the victory screen.
 
-## Movement controls
+## Controls
 
-- Move left/right with the arrow keys or **A/D**.
-- Jump with **Up**, **W**, or **Space**.
-- Press **E** near the debug terminal to inspect the next Level 1 puzzle or interact with Level 2 switches.
-- DebugBot accelerates smoothly, jumps with gravity, collides with solid lab geometry, and is kept within level bounds.
+- **Move Left / Right**: `←` / `→` or `A` / `D`
+- **Jump**: `↑` / `W` / `Space`
+- **Interact / Debug**: `E`
+- **Pause / Resume**: **PAUSE** / **RESUME** button in the HUD bar
+- **Restart Current Level**: **RESTART** button in the HUD bar
 
-## Debugging
+## Run Locally
 
-Choose **Play** to read the Level 1 briefing and start the level. Move DebugBot to the lab terminal and press **E** to inspect a malfunction. Compare each logic condition to the robot's problem and select the line that does not fit. Incorrect selections give a scenario-specific hint and do not reduce your score; correct selections explain the fix, earn 100 points, and save a checkpoint. Return to the terminal for the next puzzle. Solving all five malfunctions completes Level 1. **Continue** opens the Level 2 environment preview. DebugBot starts Level 2 with 3 of 5 debugging energy: incorrect switch answers cost one energy, while correct fixes restore one up to the maximum. A low-energy warning appears at one unit; reaching zero shuts down the run. Use **Retry Level 2** to start the environment over. Debug the platform relay before activating it, then use its powered platforms and solve the security switch diagnostic to unlock the data-vault door. Repaired switches can be toggled with **E**. **Replay Level 1** restarts the tutorial.
-
-## Run locally
-
-Open the project folder in VS Code and use the **Live Server** extension, or serve the folder with any local HTTP server. The page uses native JavaScript modules, which require an HTTP server rather than opening `index.html` directly as a `file://` URL.
-
-The Exit option displays a session-ended screen; close the browser tab manually.
-
-## Requirements
-
-- A modern browser with HTML5 Canvas and JavaScript module support
-- Visual Studio Code (optional)
-
-No build tools or package installation are required.
+Open `index.html` with a local static server (for example, the VS Code **Live Server** extension, or `python -m http.server 8080` in the project directory) because the game uses ES modules (`type="module"`).
