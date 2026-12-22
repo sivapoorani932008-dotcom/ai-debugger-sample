@@ -1,9 +1,12 @@
+import {
+  resolveHorizontalCollision,
+  resolveVerticalCollision,
+} from "./collision.js";
+
 const MOVE_SPEED = 220;
 const MOVE_ACCELERATION = 1500;
 const BRAKE_ACCELERATION = 1900;
 const JUMP_SPEED = 700;
-const GRAVITY = 1700;
-const WORLD_WIDTH = 960;
 
 function approach(value, target, amount) {
   if (value < target) {
@@ -22,6 +25,8 @@ export function createPlayer(spawn) {
     velocityY: 0,
     grounded: true,
     facing: 1,
+    collisionFeedback: "",
+    collisionTimer: 0,
     input: {
       down: false,
       left: false,
@@ -32,7 +37,7 @@ export function createPlayer(spawn) {
   };
 }
 
-export function updatePlayer(player, inputState, deltaSeconds, platforms) {
+export function updatePlayer(player, inputState, deltaSeconds, level) {
   const delta = Math.max(0, Math.min(deltaSeconds, 0.1));
   const wasJumpPressed = player.input.up || player.input.action;
   const isJumpPressed = inputState.up || inputState.action;
@@ -49,66 +54,17 @@ export function updatePlayer(player, inputState, deltaSeconds, platforms) {
     player.facing = direction;
   }
 
-  const halfWidth = player.width / 2;
-  const nextX = Math.max(
-    halfWidth,
-    Math.min(WORLD_WIDTH - halfWidth, player.x + player.velocityX * delta),
-  );
-  if (nextX === halfWidth || nextX === WORLD_WIDTH - halfWidth) {
-    player.velocityX = 0;
-  }
-
   if (jumpPressed && player.grounded) {
     player.velocityY = -JUMP_SPEED;
     player.grounded = false;
   }
 
-  const hasSupport = platforms.some(
-    (platform) =>
-      Math.abs(player.y - platform.y) < 0.01 &&
-      nextX + halfWidth > platform.x &&
-      nextX - halfWidth < platform.x + platform.width,
-  );
-  if (player.grounded && !hasSupport && !jumpPressed) {
-    player.grounded = false;
+  player.collisionTimer = Math.max(0, player.collisionTimer - delta);
+  if (player.collisionTimer === 0) {
+    player.collisionFeedback = "";
   }
 
-  const previousY = player.y;
-  if (!player.grounded) {
-    player.velocityY += GRAVITY * delta;
-  }
-  const nextY = player.y + player.velocityY * delta;
-
-  player.grounded = false;
-  if (player.velocityY >= 0) {
-    let landingPlatform = null;
-    for (const platform of platforms) {
-      const overlapsPlatform =
-        nextX + halfWidth > platform.x &&
-        nextX - halfWidth < platform.x + platform.width;
-      const crossesPlatform =
-        previousY <= platform.y && nextY >= platform.y;
-
-      if (
-        overlapsPlatform &&
-        crossesPlatform &&
-        (!landingPlatform || platform.y < landingPlatform.y)
-      ) {
-        landingPlatform = platform;
-      }
-    }
-
-    if (landingPlatform) {
-      player.y = landingPlatform.y;
-      player.velocityY = 0;
-      player.grounded = true;
-    } else {
-      player.y = nextY;
-    }
-  } else {
-    player.y = nextY;
-  }
-
-  player.x = nextX;
+  resolveHorizontalCollision(player, delta, level);
+  resolveVerticalCollision(player, delta, level);
   player.input = { ...inputState };
 }

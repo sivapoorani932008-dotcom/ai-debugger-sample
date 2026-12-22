@@ -4,6 +4,7 @@ const INPUT_LABELS = {
   left: "LEFT",
   right: "RIGHT",
   action: "ACTION",
+  interact: "INTERACT",
 };
 
 export class GameUI {
@@ -15,8 +16,14 @@ export class GameUI {
     this.levelNumber = root.querySelector("[data-level-number]");
     this.levelName = root.querySelector("[data-level-name]");
     this.inputStatus = root.querySelector("[data-input-status]");
+    this.interactionStatus = root.querySelector("[data-interaction-status]");
 
-    if (!this.levelNumber || !this.levelName || !this.inputStatus) {
+    if (
+      !this.levelNumber ||
+      !this.levelName ||
+      !this.inputStatus ||
+      !this.interactionStatus
+    ) {
       throw new Error("GameUI is missing one or more required UI elements.");
     }
   }
@@ -42,6 +49,19 @@ export class GameUI {
       : "KEYBOARD INPUT READY";
     if (this.inputStatus.textContent !== inputStatus) {
       this.inputStatus.textContent = inputStatus;
+    }
+
+    const feedback = game.interactionFeedback;
+    const interactionStatus =
+      feedback && game.elapsedSeconds < feedback.expiresAt
+        ? feedback.message
+        : game.nearbyInteractiveObject
+          ? `PRESS E TO ACCESS: ${game.nearbyInteractiveObject.label}`
+          : game.player.collisionTimer > 0
+            ? game.player.collisionFeedback
+            : "EXPLORE THE LAB";
+    if (this.interactionStatus.textContent.trim() !== interactionStatus) {
+      this.interactionStatus.textContent = interactionStatus;
     }
   }
 }

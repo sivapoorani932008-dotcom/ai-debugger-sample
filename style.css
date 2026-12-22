@@ -496,6 +496,15 @@ kbd {
   letter-spacing: 0.13em;
 }
 
+.interaction-status {
+  min-height: 14px;
+  margin: -12px 0 18px;
+  color: #9affef;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.09em;
+}
+
 .detail-back {
   width: min(100%, 340px);
   margin: 22px auto 0;
@@ -664,6 +673,10 @@ kbd {
     padding-left: 10px;
     font-size: 8px;
     letter-spacing: 0.06em;
+  }
+
+  .control-row + .control-row {
+    border-top: 1px solid rgb(120 163 174 / 12%);
   }
 
   .key-group {

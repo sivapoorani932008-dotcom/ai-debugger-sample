@@ -1,6 +1,6 @@
 # AI Debugger
 
-AI Debugger is a 2D browser game project for **Project G0462**. The project includes a cyber-themed main menu with Play, Instructions, and Exit screens, an animated Canvas cyber laboratory that adapts across three level palettes, and DebugBot, a custom white-and-navy robot with glowing cyan eyes and a gentle idle animation. Reusable modules handle rendering, player state, levels, keyboard input, game updates, and UI. Gameplay is not implemented yet.
+AI Debugger is a 2D browser game project for **Project G0462**. The project includes a cyber-themed main menu with Play, Instructions, and Exit screens, an animated Canvas cyber laboratory that adapts across three level palettes, and DebugBot, a custom white-and-navy robot with glowing cyan eyes and a gentle idle animation. Reusable modules handle rendering, player movement, wall and platform collisions, interactive terminals, keyboard input, levels, and UI. Full gameplay is still in development.
 
 ## Project structure
 
@@ -10,16 +10,17 @@ AI Debugger is a 2D browser game project for **Project G0462**. The project incl
 ├── style.css
 ├── script.js          # Application entry point and menu wiring
 ├── src/
-│   ├── game.js        # Game state and update flow
-│   ├── game-loop.js   # Reusable requestAnimationFrame loop
-│   ├── debugbot.js          # Canvas artwork and idle animation for DebugBot
-│   ├── input.js             # Keyboard input state
-│   ├── lab-background.js    # Animated laboratory Canvas scene
-│   ├── levels.js            # Three level definitions
-│   ├── menu.js              # Main menu, instructions, and exit navigation
-│   ├── player.js            # Player movement and physics
-│   ├── renderer.js          # Canvas setup, resizing, and rendering
-│   └── ui.js                # Level and input status display
+│   ├── collision.js       # Platform, wall, and interactable collision queries
+│   ├── game.js            # Game state and update flow
+│   ├── game-loop.js       # Reusable requestAnimationFrame loop
+│   ├── debugbot.js       # Canvas artwork and idle animation for DebugBot
+│   ├── input.js          # Keyboard input state
+│   ├── lab-background.js # Animated laboratory Canvas scene
+│   ├── levels.js         # Three level definitions
+│   ├── menu.js           # Main menu, instructions, and exit navigation
+│   ├── player.js         # Player movement and physics
+│   ├── renderer.js       # Canvas setup, resizing, and rendering
+│   └── ui.js             # Level and input status display
 └── README.md
 ```
 
@@ -27,7 +28,8 @@ AI Debugger is a 2D browser game project for **Project G0462**. The project incl
 
 - Move left/right with the arrow keys or **A/D**.
 - Jump with **Up**, **W**, or **Space**.
-- DebugBot accelerates smoothly, jumps with gravity, lands on lab platforms, and is kept within level bounds.
+- Press **E** near a lab terminal to interact.
+- DebugBot accelerates smoothly, jumps with gravity, collides with solid lab geometry, and is kept within level bounds.
 
 ## Run locally
 

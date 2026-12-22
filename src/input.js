@@ -5,6 +5,7 @@ const CONTROL_CODES = new Set([
   "ArrowUp",
   "KeyA",
   "KeyD",
+  "KeyE",
   "KeyS",
   "KeyW",
   "Space",
@@ -54,6 +55,7 @@ export class KeyboardInput {
       up:
         this.pressedCodes.has("ArrowUp") || this.pressedCodes.has("KeyW"),
       action: this.pressedCodes.has("Space"),
+      interact: this.pressedCodes.has("KeyE"),
     };
   }
 

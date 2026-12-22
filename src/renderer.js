@@ -48,6 +48,7 @@ export class CanvasRenderer {
       this.game?.elapsedSeconds ?? 0,
       this.game?.currentLevelIndex ?? 0,
       this.game?.level.platforms ?? [],
+      this.game?.level.objects ?? [],
     );
     if (this.game?.player) {
       const scaleX = width / 960;

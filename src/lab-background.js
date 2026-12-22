@@ -204,6 +204,63 @@ function drawPlatforms(context, platforms, accent) {
   }
 }
 
+function drawInteractiveObjects(context, objects, accent, time) {
+  for (const object of objects) {
+    if (!object.interactive) {
+      continue;
+    }
+
+    roundedRect(
+      context,
+      object.x,
+      object.y,
+      object.width,
+      object.height,
+      5,
+    );
+    context.fillStyle = "#132630";
+    context.fill();
+    context.strokeStyle = "rgba(120, 177, 187, 0.62)";
+    context.lineWidth = 1.2;
+    context.stroke();
+
+    roundedRect(
+      context,
+      object.x + 5,
+      object.y + 6,
+      object.width - 10,
+      25,
+      3,
+    );
+    context.fillStyle = "#07151e";
+    context.fill();
+    context.fillStyle = "rgba(77, 244, 220, 0.18)";
+    context.fillRect(object.x + 8, object.y + 9, object.width - 16, 19);
+    context.strokeStyle = accent;
+    context.globalAlpha = 0.7;
+    context.beginPath();
+    context.moveTo(object.x + 9, object.y + 20);
+    context.lineTo(object.x + 16, object.y + 14 + Math.sin(time * 2) * 2);
+    context.lineTo(object.x + 21, object.y + 23);
+    context.lineTo(object.x + object.width - 9, object.y + 13);
+    context.stroke();
+    context.globalAlpha = 1;
+
+    context.fillStyle = "#344d58";
+    context.fillRect(object.x + 9, object.y + 37, object.width - 18, 2);
+    context.fillStyle = accent;
+    context.globalAlpha = 0.65 + Math.sin(time * 2.4) * 0.2;
+    context.fillRect(object.x + 9, object.y + 37, 7, 2);
+    context.globalAlpha = 1;
+    context.fillStyle = "#8198a2";
+    context.beginPath();
+    context.arc(object.x + object.width / 2, object.y + 49, 2, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#263c48";
+    context.fillRect(object.x + 6, object.y + object.height - 5, object.width - 12, 4);
+  }
+}
+
 export function drawLabBackground(
   context,
   width,
@@ -211,6 +268,7 @@ export function drawLabBackground(
   elapsedSeconds = 0,
   levelIndex = 0,
   platforms = [],
+  objects = [],
 ) {
   const time = Math.max(0, elapsedSeconds);
   const paletteIndex =
@@ -358,6 +416,7 @@ export function drawLabBackground(
   context.fill();
 
   drawPlatforms(context, platforms, palette.accent);
+  drawInteractiveObjects(context, objects, palette.accent, time);
 
   context.strokeStyle = "rgba(86, 151, 164, 0.19)";
   context.lineWidth = 1;
