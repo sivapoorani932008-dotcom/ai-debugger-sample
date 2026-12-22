@@ -114,6 +114,122 @@ const DATA_LAB_OBJECTS = Object.freeze([
   }),
 ]);
 
+const CORE_LAB_PLATFORMS = Object.freeze([
+  Object.freeze({ x: 0, y: 414, width: 960 }),
+  Object.freeze({
+    id: "core-platform-1",
+    x: 150,
+    y: 342,
+    width: 112,
+    type: "electronic",
+    active: true,
+  }),
+  Object.freeze({
+    id: "core-platform-2",
+    x: 310,
+    y: 280,
+    width: 120,
+    type: "electronic",
+    active: true,
+  }),
+  Object.freeze({
+    id: "core-platform-3",
+    x: 472,
+    y: 220,
+    width: 136,
+    type: "electronic",
+    active: true,
+  }),
+  Object.freeze({
+    id: "core-platform-4",
+    x: 648,
+    y: 280,
+    width: 118,
+    type: "electronic",
+    active: true,
+  }),
+  Object.freeze({
+    id: "core-platform-5",
+    x: 786,
+    y: 336,
+    width: 108,
+    type: "electronic",
+    active: true,
+  }),
+]);
+
+const CORE_LAB_OBJECTS = Object.freeze([
+  Object.freeze({
+    id: "core-panel-alpha",
+    label: "COOLING CONTROL PANEL",
+    kind: "control-panel",
+    x: 184,
+    y: 292,
+    width: 44,
+    height: 50,
+    solid: false,
+    interactive: true,
+    active: false,
+  }),
+  Object.freeze({
+    id: "core-panel-beta",
+    label: "ROUTING CONTROL PANEL",
+    kind: "control-panel",
+    x: 518,
+    y: 170,
+    width: 44,
+    height: 50,
+    solid: false,
+    interactive: true,
+    active: false,
+  }),
+  Object.freeze({
+    id: "core-drone-1",
+    label: "SECURITY DRONE A",
+    kind: "moving-obstacle",
+    x: 300,
+    y: 368,
+    baseX: 300,
+    baseY: 368,
+    rangeX: 165,
+    rangeY: 0,
+    speed: 1.4,
+    phase: 0,
+    width: 34,
+    height: 22,
+    solid: false,
+    interactive: false,
+  }),
+  Object.freeze({
+    id: "core-drone-2",
+    label: "SECURITY DRONE B",
+    kind: "moving-obstacle",
+    x: 610,
+    y: 242,
+    baseX: 610,
+    baseY: 242,
+    rangeX: 0,
+    rangeY: 88,
+    speed: 1.8,
+    phase: 1.6,
+    width: 34,
+    height: 22,
+    solid: false,
+    interactive: false,
+  }),
+  Object.freeze({
+    id: "core-console",
+    label: "AI CORE CONSOLE",
+    kind: "core-console",
+    x: 820,
+    y: 350,
+    width: 46,
+    height: 64,
+    solid: true,
+    interactive: true,
+  }),
+]);
+
 function createLevel(id, name, objectId, objectLabel) {
   return Object.freeze({
     id,
@@ -147,10 +263,21 @@ function createDataLevel() {
   });
 }
 
+function createCoreLevel() {
+  return Object.freeze({
+    id: "level-3",
+    name: "CORE SYSTEM",
+    spawn: Object.freeze({ x: 96, y: 414 }),
+    platforms: CORE_LAB_PLATFORMS,
+    walls: LAB_WALLS,
+    objects: CORE_LAB_OBJECTS,
+  });
+}
+
 export const LEVELS = Object.freeze([
   createLevel("level-1", "INITIALIZATION", "debug-terminal", "DEBUG TERMINAL"),
   createDataLevel(),
-  createLevel("level-3", "CORE SYSTEM", "core-console", "CORE CONSOLE"),
+  createCoreLevel(),
 ]);
 
 export function getLevel(index) {

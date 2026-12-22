@@ -390,9 +390,98 @@ function drawVaultDoor(context, object, accent) {
   context.fill();
 }
 
+function drawCoreControlRoomDetails(context, time, accent) {
+  const coreX = 480;
+  const coreY = 185;
+
+  // Vertical power conduits flanking the central core
+  for (const offset of [-185, -135, 135, 185]) {
+    const x = coreX + offset;
+    context.fillStyle = "#0e222b";
+    context.fillRect(x - 6, 58, 12, 356);
+    context.fillStyle = accent;
+    context.globalAlpha = 0.18 + Math.sin(time * 2.2 + offset) * 0.08;
+    context.fillRect(x - 2, 62, 4, 348);
+    context.globalAlpha = 1;
+    const pulseY = 62 + ((time * 90 + Math.abs(offset) * 2) % 344);
+    context.fillStyle = accent;
+    context.fillRect(x - 3, pulseY, 6, 8);
+  }
+
+  // Pulsing hexagonal AI core halo
+  for (let ring = 0; ring < 3; ring++) {
+    const radius = 34 + ring * 18 + Math.sin(time * 1.8 - ring) * 3;
+    context.beginPath();
+    context.arc(coreX, coreY, radius, 0, Math.PI * 2);
+    context.strokeStyle = accent;
+    context.globalAlpha = 0.16 - ring * 0.04;
+    context.lineWidth = 1.4;
+    context.stroke();
+  }
+  context.globalAlpha = 1;
+}
+
+function drawControlPanel(context, object, accent, time) {
+  const stateColor = object.active ? accent : "#ffb36b";
+  roundedRect(context, object.x, object.y, object.width, object.height, 4);
+  context.fillStyle = "#0f232c";
+  context.fill();
+  context.strokeStyle = stateColor;
+  context.lineWidth = 1.3;
+  context.stroke();
+
+  roundedRect(context, object.x + 5, object.y + 6, object.width - 10, 20, 2);
+  context.fillStyle = "#06131a";
+  context.fill();
+  context.fillStyle = stateColor;
+  context.globalAlpha = 0.55 + Math.sin(time * 3.5) * 0.2;
+  context.fillRect(object.x + 9, object.y + 11, object.width - 18, 3);
+  context.fillRect(object.x + 9, object.y + 17, (object.width - 18) * 0.65, 3);
+  context.globalAlpha = 1;
+
+  for (let index = 0; index < 3; index++) {
+    context.beginPath();
+    context.arc(
+      object.x + 11 + index * 11,
+      object.y + 37,
+      2.3,
+      0,
+      Math.PI * 2,
+    );
+    context.fillStyle = index === 0 || object.active ? stateColor : "#36505b";
+    context.fill();
+  }
+}
+
+function drawMovingObstacle(context, object, time) {
+  const pulse = 0.72 + Math.sin(time * 6) * 0.22;
+  roundedRect(context, object.x, object.y, object.width, object.height, 5);
+  context.fillStyle = "#2b161c";
+  context.fill();
+  context.strokeStyle = "#ff6b6b";
+  context.shadowColor = "#ff4d4d";
+  context.shadowBlur = 7;
+  context.lineWidth = 1.4;
+  context.stroke();
+  context.shadowBlur = 0;
+
+  context.fillStyle = "#ff7a7a";
+  context.globalAlpha = pulse;
+  context.fillRect(object.x + 6, object.y + 8, object.width - 12, 6);
+  context.globalAlpha = 1;
+}
+
 function drawInteractiveObjects(context, objects, accent, time) {
   for (const object of objects) {
+    if (object.kind === "moving-obstacle") {
+      drawMovingObstacle(context, object, time);
+      continue;
+    }
     if (!object.interactive) {
+      continue;
+    }
+    if (object.kind === "control-panel") {
+      drawControlPanel(context, object, accent, time);
       continue;
     }
 
@@ -548,6 +637,8 @@ export function drawLabBackground(
 
   if (levelIndex === 1) {
     drawDataLabDetails(context, time, palette.accent);
+  } else if (levelIndex === 2) {
+    drawCoreControlRoomDetails(context, time, palette.accent);
   }
 
   roundedRect(context, 353, 69, 254, 118, 8);

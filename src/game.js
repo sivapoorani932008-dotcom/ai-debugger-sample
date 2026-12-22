@@ -104,6 +104,13 @@ export function updateGame(game, inputState, deltaSeconds) {
     !game.resourceFailure &&
     !game.level2Complete &&
     (game.environmentPreview || (game.levelStarted && !game.levelComplete));
+  for (const object of game.level.objects) {
+    if (object.kind === "moving-obstacle") {
+      const wave = Math.sin(game.elapsedSeconds * object.speed + object.phase);
+      object.x = object.baseX + wave * (object.rangeX ?? 0);
+      object.y = object.baseY + wave * (object.rangeY ?? 0);
+    }
+  }
   if (!canMovePlayer || game.debugging.active) {
     game.player.velocityX = 0;
   } else {
